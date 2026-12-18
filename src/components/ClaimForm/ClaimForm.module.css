@@ -1,0 +1,58 @@
+.banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  background: var(--green-light);
+  border: 1px solid rgba(8, 127, 91, 0.24);
+  border-radius: var(--radius-md);
+  padding: 20px 24px;
+}
+
+.banner h2 {
+  font-size: 20px;
+  margin-bottom: 4px;
+}
+
+.banner p {
+  margin: 0;
+}
+
+.bannerMain {
+  flex: 1;
+  min-width: 240px;
+}
+
+.tracker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.stepDone,
+.stepPending {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.stepDone {
+  background: var(--green);
+  color: #fff;
+}
+
+.stepPending {
+  background: var(--white);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+.field {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 12px;
+}

@@ -1,0 +1,107 @@
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.card,
+.statCard,
+.sectionCard {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.statCard {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.statCard span,
+.statCard small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.statCard strong {
+  font-size: 20px;
+}
+
+.sectionCard {
+  margin-bottom: 20px;
+}
+
+.sectionTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.sectionCard h2 {
+  font-size: 19px;
+  margin: 0 0 14px;
+}
+
+.sectionTop h2 {
+  margin: 0;
+}
+
+.notice {
+  background: var(--green-light);
+  color: var(--green-dark);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.errorBox {
+  background: #fde8e8;
+  color: #9b1c1c;
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.status_submitted,
+.status_processing,
+.status_delivered,
+.riskLow,
+.riskHigh {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.status_submitted {
+  background: var(--yellow-light);
+  color: #7c5800;
+}
+
+.status_processing {
+  background: #e3effd;
+  color: #1554a1;
+}
+
+.status_delivered,
+.riskLow {
+  background: var(--green-light);
+  color: var(--green-dark);
+}
+
+.riskHigh {
+  background: #fde8e8;
+  color: #9b1c1c;
+}

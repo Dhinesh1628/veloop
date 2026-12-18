@@ -1,0 +1,30 @@
+.wrap { max-width: 820px; }
+.item { border-bottom: 1px solid var(--border); }
+.question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  text-align: left;
+}
+.question svg { flex-shrink: 0; transition: transform 0.3s var(--ease-out); }
+.question[aria-expanded='true'] svg { transform: rotate(180deg); }
+/* Animates to the answer's natural height; hidden answers are also removed from the reading order. */
+.panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 0.3s var(--ease-out), visibility 0.3s;
+}
+.question[aria-expanded='true'] + .panel { grid-template-rows: 1fr; visibility: visible; }
+.panel > div { overflow: hidden; }
+.answer { margin: 0; padding-bottom: 20px; color: var(--muted); font-size: 15px; }

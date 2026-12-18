@@ -1,0 +1,18 @@
+.hero { display: flex; flex-direction: column; gap: 24px; }
+.hero > .text { align-items: center; }
+.text { display: flex; flex-direction: column; gap: 14px; }
+.text span, .showcase, .media {
+  display: block;
+  height: 14px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(100deg, #efeff2 40%, #f9f9fb 50%, #efeff2 60%);
+  background-size: 300% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+.showcase { height: 480px; border-radius: var(--radius-lg); }
+.card { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-md); }
+.media { height: auto; aspect-ratio: 4 / 3; border-radius: 0; }
+.card .text { padding: 20px; }
+.errorTitle { font-size: 28px; }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (max-width: 991px) { .hero { grid-template-columns: 1fr; } .showcase { height: 360px; } }

@@ -1,0 +1,49 @@
+.box {
+  margin-top: 24px;
+}
+
+.balance {
+  margin-bottom: 8px;
+}
+
+.joined {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control);
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  background: var(--green-light);
+  color: var(--green-dark);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.error {
+  color: #b3261e;
+  font-weight: 600;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.note {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 14px 0;
+}
+
+.earnList {
+  padding-left: 18px;
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.earnList li + li {
+  margin-top: 6px;
+}

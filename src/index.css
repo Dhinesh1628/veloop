@@ -1,0 +1,124 @@
+:root {
+  --white: #ffffff;
+  --bg: #f5f5f7;
+  --text: #1d1d1f;
+  --muted: #6e6e73; /* body-size secondary text: 5:1 on white */
+  --muted-large: #86868b; /* brand secondary, large or decorative text only */
+  --green: #087f5b;
+  --green-dark: #066649;
+  --green-light: #ebf5f1;
+  --green-bright: #3ecf9b; /* accent on black */
+  --border: #e5e5e7;
+  --dark: #171719;
+  --yellow: #ffd34e;
+  --yellow-light: #fff6d6;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --control: 44px;
+  --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html { scroll-behavior: smooth; }
+[id] { scroll-margin-top: 80px; }
+
+body {
+  background: var(--white);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.55;
+  min-width: 320px;
+}
+
+h1, h2, h3 {
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  color: var(--text);
+}
+
+a { color: var(--green); }
+
+:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+/* One button system: solid green, or quiet outline. */
+.btn-green,
+.btn-outline-green {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--control);
+  padding: 0 20px;
+  border-radius: 980px !important;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  transition: background 0.18s var(--ease), border-color 0.18s var(--ease), color 0.18s var(--ease), transform 0.12s var(--ease);
+}
+.btn-green { background: var(--green); border: 1px solid var(--green); color: #fff; }
+.btn-green:hover, .btn-green:focus-visible { background: var(--green-dark); border-color: var(--green-dark); color: #fff; }
+.btn-outline-green { background: transparent; border: 1px solid var(--outline, var(--green)); color: var(--outline, var(--green)); }
+.btn-outline-green:hover, .btn-outline-green:focus-visible { background: var(--outline, var(--green)); border-color: var(--outline, var(--green)); color: var(--outline-hover-text, #fff); }
+.btn-green:active, .btn-outline-green:active { transform: scale(0.98); }
+.btn-green:disabled, .btn-green.disabled { background: var(--bg); border-color: var(--border); color: var(--muted); opacity: 1; }
+.btn-outline-green:disabled { border-color: var(--border); color: var(--muted); }
+.btn-sm { min-height: 40px; font-size: 13px !important; padding: 0 16px !important; }
+
+.form-control { min-height: var(--control); border-color: #d2d2d7; }
+.form-control:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(8, 127, 91, 0.14); }
+
+.section { padding: 128px 0; }
+
+.section-heading {
+  text-align: center;
+  font-size: clamp(34px, 5vw, 56px);
+  line-height: 1.07;
+  letter-spacing: -0.032em;
+  margin-bottom: 12px;
+  text-wrap: balance;
+}
+
+.section-text {
+  color: var(--muted);
+  font-size: 21px;
+  line-height: 1.4;
+  text-align: center;
+  max-width: 600px;
+  margin: 0 auto 56px;
+  text-wrap: balance;
+}
+
+@media (max-width: 767px) {
+  .section { padding: 72px 0; }
+  .section-text { font-size: 17px; margin-bottom: 36px; }
+}
+
+/* Headings ease in as they enter the screen, where the browser supports it without scripts. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .section-heading, .section-text {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

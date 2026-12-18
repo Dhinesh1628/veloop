@@ -1,0 +1,180 @@
+import * as mock from '../data/giveawayData';
+
+// When VITE_API_URL is set the app talks to the Express backend.
+// Without it, it uses the mock data so the frontend still works on its own.
+// `npm run dev:api` uses the local backend on port 5000.
+const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.MODE === 'api' ? 'http://localhost:5000' : '');
+export const useApiMode = Boolean(API_URL);
+
+const errorMessages = {
+  INVALID_CREDENTIALS: 'Wrong member ID or password.',
+  LOGIN_REQUIRED: 'Please log in first.',
+  GIVEAWAY_NOT_FOUND: 'This giveaway could not be found.',
+  GIVEAWAY_NOT_ACTIVE: 'This giveaway has not started yet.',
+  GIVEAWAY_ENDED: 'This giveaway has ended. Check the winners list.',
+  PRIZE_NOT_FOUND: 'This prize could not be found.',
+  ALREADY_PARTICIPATING: "You're already participating in this prize.",
+  INSUFFICIENT_BALANCE: "You don't have enough balance to join.",
+  CLAIM_NOT_ALLOWED: 'Only the winner can claim this prize.',
+  CLAIM_ALREADY_SUBMITTED: 'You have already submitted your claim.',
+  SUSPICIOUS_ACTIVITY: 'Too many attempts from this device or network. Please try again later.',
+  ACCOUNT_BLOCKED: 'Your account is blocked from giveaways. Contact VELOOP support.',
+  CANNOT_BLOCK_ADMIN: 'Admin accounts cannot be blocked.',
+  ADMIN_REQUIRED: 'Admin access is required for this action.',
+  INVALID_TOKEN: 'Your session is invalid. Please log in again.',
+  TOKEN_EXPIRED: 'Your session has expired. Please log in again.',
+  CLAIM_EXPIRED: 'The claim window for this prize has expired.',
+  GIVEAWAY_NOT_ENDED: 'Winner selection is available only after the giveaway ends.',
+  VALIDATION_ERROR: 'Please check the details you entered.',
+  RATE_LIMITED: 'Too many attempts. Please wait a minute and try again.',
+  NETWORK_ERROR: "Couldn't reach the server. Check your connection and try again.",
+};
+
+export function getErrorMessage(error) {
+  return errorMessages[error?.code] || 'Something went wrong. Please try again.';
+}
+
+function getToken() {
+  return localStorage.getItem('veloop-token');
+}
+
+export function setToken(token) {
+  if (token) localStorage.setItem('veloop-token', token);
+  else localStorage.removeItem('veloop-token');
+}
+
+async function request(path, options = {}) {
+  let res;
+  try {
+    res = await fetch(API_URL + path, {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(getToken() ? { Authorization: `Bearer ${getToken()}` } : {}),
+        ...options.headers,
+      },
+    });
+  } catch {
+    throw { code: 'NETWORK_ERROR' };
+  }
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw { code: data.code || 'UNKNOWN', status: res.status, details: data.details };
+  return data;
+}
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// ---- giveaway data ----
+
+export async function getGiveawayData() {
+  if (!useApiMode) {
+    await wait(500);
+    if (localStorage.getItem('veloop-fail') === '1') throw { code: 'NETWORK_ERROR' };
+    return {
+      giveaway: mock.giveaway,
+      prizes: mock.prizes,
+      currentWinners: mock.currentWinners,
+      previousWinners: mock.previousWinners,
+    };
+  }
+
+  const { giveaway, prizes } = await request('/api/giveaways/current');
+  const [winners, previous] = await Promise.all([
+    request(`/api/giveaways/${giveaway.id}/winners`),
+    request('/api/giveaways/previous'),
+  ]);
+  return {
+    giveaway,
+    prizes,
+    currentWinners: winners.winners, // {} until the giveaway has ended
+    previousWinners: previous.winners,
+  };
+}
+
+// ---- user (API mode only, mock mode keeps this in AppContext) ----
+
+export function login(userId, password) {
+  return request('/api/auth/login', { method: 'POST', body: JSON.stringify({ userId, password }) });
+}
+
+export function getMe() {
+  return request('/api/me');
+}
+
+export function getMyHistory() {
+  return request('/api/me/history');
+}
+
+function getDeviceId() {
+  let id = localStorage.getItem('veloop-device');
+  if (!id) {
+    id = crypto.randomUUID();
+    localStorage.setItem('veloop-device', id);
+  }
+  return id;
+}
+
+export function joinGiveaway(giveawayId, prizeId, idempotencyKey) {
+  return request(`/api/giveaways/${giveawayId}/join`, {
+    method: 'POST',
+    headers: { 'Idempotency-Key': idempotencyKey, 'X-Device-Id': getDeviceId() },
+    body: JSON.stringify({ prizeId }),
+  });
+}
+
+export function submitClaim(giveawayId, details) {
+  return request(`/api/giveaways/${giveawayId}/claim`, {
+    method: 'POST',
+    body: JSON.stringify({ details }),
+  });
+}
+
+export function getAdminOverview() {
+  return request('/api/admin/overview');
+}
+
+export function updateAdminClaimStatus(claimId, status) {
+  return request(`/api/admin/claims/${claimId}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status }),
+  });
+}
+
+export function endGiveawayAdmin(giveawayId) {
+  return request(`/api/admin/giveaways/${giveawayId}/end`, { method: 'POST' });
+}
+
+export function selectWinnersAdmin(giveawayId) {
+  return request(`/api/admin/giveaways/${giveawayId}/select-winners`, { method: 'POST' });
+}
+
+export function getAdminMembers(search) {
+  return request(`/api/admin/members?search=${encodeURIComponent(search)}`);
+}
+
+export function setMemberBlocked(userId, blocked) {
+  return request(`/api/admin/members/${userId}/block`, {
+    method: 'PATCH',
+    body: JSON.stringify({ blocked }),
+  });
+}
+
+export async function downloadClaimsCsv() {
+  let res;
+  try {
+    res = await fetch(API_URL + '/api/admin/claims/export', {
+      headers: { Authorization: `Bearer ${getToken()}` },
+    });
+  } catch {
+    throw { code: 'NETWORK_ERROR' };
+  }
+  if (!res.ok) throw { code: (await res.json().catch(() => ({}))).code };
+
+  const url = URL.createObjectURL(await res.blob());
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'claims.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
