@@ -10,7 +10,9 @@ import { useData } from '../../context/DataContext';
 import Winners from '../../components/Winners/Winners';
 import ClaimForm from '../../components/ClaimForm/ClaimForm';
 import Rules from '../../components/Rules/Rules';
+import Trust from '../../components/Trust/Trust';
 import { useApp } from '../../context/AppContext';
+import { useApiMode } from '../../services/api';
 import styles from './Giveaway.module.css';
 
 const CURRENCIES = [
@@ -73,10 +75,14 @@ function Giveaway() {
 
   return (
     <main>
-      {prizes.length > 0 && <Hero giveaway={giveaway} prizes={prizes} />}
+      {prizes.length > 0 ? (
+        <Hero giveaway={giveaway} prizes={prizes} />
+      ) : (
+        <p className="container section text-center">No current giveaway. The next one is being prepared.</p>
+      )}
       <ClaimForm />
       <Stats prizes={prizes} />
-      {previousWinners?.length > 0 && <WinnerTicker winners={previousWinners} />}
+      {previousWinners?.length > 0 && <WinnerTicker winners={previousWinners} demo={!useApiMode} />}
 
       <section id="prizes" className={`section ${styles.prizesSection}`}>
         <div className="container">
@@ -131,7 +137,7 @@ function Giveaway() {
           {visiblePrizes.length === 0 ? (
             <div className={styles.empty}>
               <h3>{onlyJoined && joined.length === 0 ? "You haven't joined a prize yet" : 'No prizes match these filters'}</h3>
-              <p>{onlyJoined && joined.length === 0 ? 'Your entries will be listed here.' : 'Try a different category or currency.'}</p>
+              <p>{onlyJoined && joined.length === 0 ? 'Join the giveaway to start earning entries.' : 'Try a different category or currency.'}</p>
               <button type="button" className="btn btn-outline-green btn-sm" onClick={clearFilters}>
                 Show all prizes
               </button>
@@ -150,8 +156,16 @@ function Giveaway() {
 
       <HowItWorks />
       <Winners />
+      <Trust />
       <Rules />
       <Faq faqs={faqs} />
+      <section className="section text-center">
+        <div className="container">
+          <h2 className="section-heading">Ready to take part?</h2>
+          <p className="section-text">Pick a reward, check its entry fee, and join before the countdown ends.</p>
+          <a href="#prizes" className="btn btn-green">Explore rewards</a>
+        </div>
+      </section>
     </main>
   );
 }

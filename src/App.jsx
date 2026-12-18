@@ -7,6 +7,8 @@ import GiveawayDetail from './pages/GiveawayDetail/GiveawayDetail';
 import NotFound from './pages/NotFound/NotFound';
 import Login from './pages/Login/Login';
 import Admin from './pages/Admin/Admin';
+import Earn from './pages/Earn/Earn';
+import Info from './pages/Info/Info';
 import DemoBar from './components/DemoBar/DemoBar';
 import { LoadingPage, ErrorPage } from './components/PageState/PageState';
 import { useData } from './context/DataContext';
@@ -38,6 +40,10 @@ function App() {
         <Route path="/giveaway/:slug" element={<GiveawayDetail />} />
         <Route path="/login" element={<Login />} />
         <Route path="/admin" element={<Admin />} />
+        <Route path="/earn" element={<Earn />} />
+        <Route path="/terms" element={<Info key="terms" page="terms" />} />
+        <Route path="/privacy" element={<Info key="privacy" page="privacy" />} />
+        <Route path="/support" element={<Info key="support" page="support" />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     );

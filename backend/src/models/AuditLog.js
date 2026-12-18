@@ -11,6 +11,7 @@ const auditLogSchema = new mongoose.Schema(
     result: String,
     ip: String,
     deviceId: String,
+    requestId: String,
     riskScore: Number,
     riskLevel: String,
   },

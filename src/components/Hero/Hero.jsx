@@ -1,76 +1,76 @@
 import { Link } from 'react-router-dom';
 import Countdown from '../Countdown/Countdown';
-import JoinBox from '../JoinBox/JoinBox';
-import { formatFee, formatNumber, productImage } from '../../utils/helpers';
+import NotifyButton from '../NotifyButton/NotifyButton';
 import { useApp } from '../../context/AppContext';
 import { useApiMode } from '../../services/api';
 import styles from './Hero.module.css';
 
-// One full product showcase: name, a line about entry, two actions, then the product large.
-function Tile({ prize, variant, tagline }) {
-  const { user, joined } = useApp();
-  const hasJoined = Boolean(user && joined.includes(prize.id));
-  const participants = prize.participants + (!useApiMode && hasJoined ? 1 : 0);
-  const Heading = variant === 'lead' ? 'h1' : 'h2';
+const copy = {
+  active: ['Your next favourite thing could be yours.', 'Complete eligible activities, earn VEs, SVEs or Tokens, and enter for a chance to win.'],
+  ended: ['The winners are in.', 'Giveaway ended. The winner announcement is now available.'],
+  upcoming: ['Get ready for the next reward.', 'A new giveaway is being prepared.'],
+};
 
-  return (
-    <article className={`${styles.tile} ${styles[variant]}`}>
-      <p className={styles.eyebrow}>{prize.position}</p>
-      <Heading className={styles.name}>{prize.name}</Heading>
-      {tagline && <p className={styles.tagline}>{tagline}</p>}
-      <p className={styles.facts}>
-        {formatFee(prize.entryFee, prize.currency)} to enter · {prize.winnerCount}{' '}
-        {prize.winnerCount === 1 ? 'winner' : 'winners'} · {formatNumber(participants)} joined
-      </p>
-      <div className={styles.actions}>
-        <div className={styles.join}><JoinBox prize={prize} compact /></div>
-        <Link to={`/giveaway/${prize.slug}`} className="btn btn-outline-green">Learn more</Link>
-      </div>
-      <div className={styles.media}>
-        <img src={productImage(prize.image)} alt={prize.name} loading={variant === 'lead' ? 'eager' : 'lazy'} />
-      </div>
-    </article>
-  );
-}
-
-const TONES = ['wide', 'half', 'halfDark'];
-
+// One banner that fits the first screen: message, actions, countdown and the prize line-up.
 function Hero({ giveaway, prizes }) {
-  const { status, nextStart, setStatus } = useApp();
-  const [lead, second, ...rest] = prizes;
+  const { status, nextStart, setStatus, user, joined } = useApp();
+  const [title, text] = copy[status];
+  const lineup = prizes.slice(0, 4);
+
+  function tilt(e) {
+    if (e.pointerType !== 'mouse') return;
+    const box = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--x', ((e.clientX - box.left) / box.width - 0.5).toFixed(3));
+    e.currentTarget.style.setProperty('--y', ((e.clientY - box.top) / box.height - 0.5).toFixed(3));
+  }
 
   return (
-    <div className={styles.hero}>
-      <div className={styles.ribbon}>
-        {status === 'active' && (
-          <>
-            <span>{giveaway.title} is live. Entries close in</span>
-            <Countdown inline endDate={giveaway.endDate} onEnd={() => setStatus('ended')} />
-          </>
-        )}
-        {status === 'upcoming' && (
-          <>
-            <span>The next draw opens in</span>
-            <Countdown inline endDate={nextStart} />
-          </>
-        )}
-        {status === 'ended' && (
-          <>
-            <span>{giveaway.title} has ended. The winners are in.</span>
-            <a href="#winners">View winners</a>
-          </>
-        )}
+    <section className={styles.hero} onPointerMove={tilt}>
+      <img className={`${styles.deco} ${styles.decoLeft}`} src="/assets/giveaway/gift-box.webp" alt="" />
+      <img className={`${styles.deco} ${styles.decoRight}`} src="/assets/giveaway/ticket.webp" alt="" />
+
+      <p className={styles.eyebrow}>
+        Exclusive giveaway · {giveaway.title} · {status === 'active' ? 'Live' : status === 'ended' ? 'Ended' : 'Upcoming'}
+      </p>
+      <h1 className={styles.title}>{title}</h1>
+      <p className={styles.text}>{text}</p>
+
+      <div className={styles.actions}>
+        {status === 'active' && <a href="#prizes" className="btn btn-green">Explore rewards</a>}
+        {status === 'ended' && <a href="#winners" className="btn btn-green">View winners</a>}
+        {status === 'upcoming' && <NotifyButton />}
+        <a href="#how-it-works" className="btn btn-outline-green">How it works</a>
       </div>
 
-      <Tile prize={lead} variant="lead" tagline="Your next favourite thing could be yours." />
-      {second && <Tile prize={second} variant={TONES[0]} />}
-      {rest.length > 1 && (
-        <div className={styles.pair}>
-          <Tile prize={rest[0]} variant={TONES[1]} />
-          <Tile prize={rest[1]} variant={TONES[2]} />
+      {/* the server doesn't schedule the next giveaway yet, so API mode shows no date after results */}
+      {!(status === 'ended' && useApiMode) && (
+        <div className={styles.timer}>
+          <span>{status === 'active' ? 'Entries close in' : 'Next giveaway starts in'}</span>
+          <Countdown
+            inline
+            endDate={status === 'active' ? giveaway.endDate : nextStart}
+            onEnd={status === 'active' ? () => setStatus('ended') : undefined}
+          />
         </div>
       )}
-    </div>
+
+      {user && user.role !== 'admin' && status === 'active' && (
+        <p className={styles.entries}>
+          {joined.length > 0 ? `Your entries: ${joined.length}` : 'Join the giveaway to start earning entries.'}
+        </p>
+      )}
+
+      <ul className={styles.lineup} aria-label="Prizes you can win">
+        {lineup.map((prize, i) => (
+          <li key={prize.id} style={{ '--depth': i % 2 ? 1 : 2 }}>
+            <Link to={`/giveaway/${prize.slug}`} aria-label={prize.name}>
+              <img src={prize.image} alt="" />
+            </Link>
+            <span aria-hidden="true">{prize.name}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

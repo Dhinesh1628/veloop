@@ -17,6 +17,7 @@ function Login() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const next = params.get('next');
+  const signup = params.get('signup') === '1';
   const [userId, setUserId] = useState(useApiMode ? '' : demoUser.id);
   const [password, setPassword] = useState(useApiMode ? '' : 'demo-password');
   const [showPassword, setShowPassword] = useState(false);
@@ -54,6 +55,11 @@ function Login() {
             <ShieldCheck size={16} /> VELOOP Rewards Account
           </div>
           <h1 className={styles.title}>Sign in to continue</h1>
+          {signup && (
+            <p className="alert alert-light border" role="status">
+              Creating a new account isn't available in this demo. New members register through VELOOP Rewards.
+            </p>
+          )}
           <p className={styles.subtitle}>
             {useApiMode
               ? 'Enter your VELOOP Rewards member ID and password to continue.'

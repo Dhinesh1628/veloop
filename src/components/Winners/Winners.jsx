@@ -1,12 +1,37 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { useData } from '../../context/DataContext';
 import { maskUserId } from '../../utils/helpers';
 import styles from './Winners.module.css';
 
+const CATEGORY = { physical: 'Device', gift_card: 'Gift card', digital: 'Voucher' };
+
+function categoryOf(winner, prizes) {
+  const type = winner.category || prizes.find((p) => p.name.startsWith(winner.prize))?.type;
+  return CATEGORY[type] || '—';
+}
+
+let revealed = false; // play the reveal once per visit, not on every tab switch
+
 function CurrentWinners() {
-  const { status, user } = useApp();
-  const { prizes, currentWinners } = useData();
+  const { status, user, joined } = useApp();
+  const { prizes, currentWinners, giveaway } = useData();
+  const [revealing, setRevealing] = useState(() => status === 'ended' && !revealed);
+
+  useEffect(() => {
+    if (status !== 'ended') {
+      revealed = false;
+      return undefined;
+    }
+    if (revealed) return undefined;
+    setRevealing(true);
+    const timer = setTimeout(() => {
+      revealed = true;
+      setRevealing(false);
+    }, 1800);
+    return () => clearTimeout(timer);
+  }, [status]);
   const [query, setQuery] = useState('');
   const [onlyMe, setOnlyMe] = useState(false);
 
@@ -14,7 +39,8 @@ function CurrentWinners() {
     return (
       <div className={styles.empty}>
         <h3>Giveaway is still live</h3>
-        <p>Winners will be announced after the giveaway ends.</p>
+        <p>{giveaway.title} · Status: LIVE</p>
+        <p>Winner announcement: coming after the giveaway ends.</p>
       </div>
     );
   }
@@ -46,8 +72,26 @@ function CurrentWinners() {
     })
     .filter(({ matchingIds }) => matchingIds.length > 0);
 
+  if (revealing || Object.values(currentWinners).every((ids) => !ids?.length)) {
+    return (
+      <div className={styles.empty}>
+        <h3>Selecting winners...</h3>
+        <p>The results will appear here once they are final.</p>
+      </div>
+    );
+  }
+
+  const won = user && prizes.some((p) => currentWinners[p.id]?.includes(user.id));
+
   return (
     <>
+      {user && !won && (
+        <div className={styles.empty}>
+          <h3>{joined.length > 0 ? 'Thanks for participating!' : "Didn't win this time?"}</h3>
+          <p>Better luck next time. Keep participating for the next giveaway.</p>
+          <Link to="/#prizes" className="btn btn-outline-green">Explore next giveaway</Link>
+        </div>
+      )}
       <div className={styles.toolbar}>
         <input
           type="search"
@@ -71,7 +115,7 @@ function CurrentWinners() {
           <p>Try clearing your search or filter.</p>
         </div>
       ) : (
-        <div className="row g-3">
+        <div className={`row g-3 ${styles.reveal}`}>
           {filteredPrizes.map(({ prize, matchingIds }) => (
             <div key={prize.id} className="col-sm-6 col-lg-4">
               <div className={styles.card}>
@@ -149,7 +193,12 @@ function PreviousWinners() {
         </select>
       </div>
 
-      {filteredList.length === 0 ? (
+      {list.length === 0 ? (
+        <div className={styles.empty}>
+          <h3>No previous winners yet</h3>
+          <p>Previous winners will appear here after a giveaway is completed.</p>
+        </div>
+      ) : filteredList.length === 0 ? (
         <div className={styles.empty}>
           <h3>No matching records</h3>
           <p>Try another giveaway or search term.</p>
@@ -158,15 +207,17 @@ function PreviousWinners() {
         <div className="table-responsive">
           <table className={`table ${styles.table}`}>
             <thead>
-              <tr><th>User</th><th>Prize</th><th>Giveaway</th><th>Date</th></tr>
+              <tr><th>User</th><th>Prize</th><th>Category</th><th>Giveaway</th><th>Date</th><th>Status</th></tr>
             </thead>
             <tbody>
               {filteredList.map((w, index) => (
                 <tr key={`${w.userId}-${w.giveaway}-${index}`}>
                   <td>{maskUserId(w.userId)}</td>
                   <td>{w.prize}</td>
+                  <td>{categoryOf(w, prizes)}</td>
                   <td>{w.giveaway}</td>
                   <td>{w.date}</td>
+                  <td>{w.status || 'Winner'}</td>
                 </tr>
               ))}
             </tbody>
@@ -179,6 +230,12 @@ function PreviousWinners() {
 
 function Winners() {
   const [tab, setTab] = useState('current');
+  const { status } = useApp();
+
+  // the Winners tab becomes the active one as soon as the giveaway ends
+  useEffect(() => {
+    if (status === 'ended') setTab('current');
+  }, [status]);
   const currentTabRef = useRef(null);
   const previousTabRef = useRef(null);
 

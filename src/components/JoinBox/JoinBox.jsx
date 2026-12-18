@@ -1,43 +1,60 @@
 import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Modal from '../Modal/Modal';
+import NotifyButton from '../NotifyButton/NotifyButton';
 import { useApp } from '../../context/AppContext';
 import { formatFee } from '../../utils/helpers';
-import { getErrorMessage, useApiMode } from '../../services/api';
+import { getErrorMessage } from '../../services/api';
 import styles from './JoinBox.module.css';
 
-// `compact` is the card version: same steps and checks, shorter labels.
-function JoinBox({ prize, compact = false }) {
-  const { user, status, joined, joinPrize, earnBonus } = useApp();
+// Cards only ever link to the prize page. Joining happens there, after the fee and terms are visible.
+export function CardAction({ prize }) {
+  const { user, status, joined } = useApp();
+  const hasJoined = Boolean(user && joined.includes(prize.id));
+  const entered = Boolean(user && joined.length > 0);
+  const label =
+    status === 'ended' ? 'View results' : status === 'upcoming' ? 'Preview' : hasJoined ? "You're in ✓" : entered ? 'View prize' : 'Join Now';
+  return (
+    <Link
+      to={`/giveaway/${prize.slug}`}
+      className={`btn w-100 ${status === 'active' && !entered ? 'btn-green' : 'btn-outline-green'}`}
+      aria-label={`${label}: ${prize.name}`}
+    >
+      {label}
+    </Link>
+  );
+}
+
+function JoinBox({ prize }) {
+  const { user, status, joined, joinPrize } = useApp();
   const navigate = useNavigate();
-  const [popup, setPopup] = useState(null); // 'login' | 'confirm' | 'success' | 'earn'
+  const [popup, setPopup] = useState(null); // 'login' | 'confirm' | 'success'
   const [joining, setJoining] = useState(false);
   const [error, setError] = useState('');
-  const idempotencyKeyRef = useRef(null);
+  const keyRef = useRef(null);
 
   const fee = formatFee(prize.entryFee, prize.currency);
+  const unit = formatFee(0, prize.currency).replace('0 ', '');
   const balance = user ? user.balances[prize.currency] : 0;
-  const enough = balance >= prize.entryFee;
-  const hasJoined = user && joined.includes(prize.id);
+  const hasJoined = Boolean(user && joined.includes(prize.id));
+  const enteredOther = Boolean(user && !hasJoined && joined.length > 0);
   const shortfall = Math.max(0, prize.entryFee - balance);
-  const bonusAmount = Math.max(200, Math.ceil(shortfall / 100) * 100);
+  const login = `/login?next=/giveaway/${prize.slug}`;
+
   const closePopup = () => {
-    if (!joining) {
-      idempotencyKeyRef.current = null;
-      setError('');
-      setPopup(null);
-    }
+    if (joining) return;
+    keyRef.current = null;
+    setError('');
+    setPopup(null);
   };
 
   async function handleConfirm() {
     setJoining(true);
     setError('');
-    if (!idempotencyKeyRef.current) {
-      idempotencyKeyRef.current = crypto.randomUUID();
-    }
+    keyRef.current ||= crypto.randomUUID();
     try {
-      await joinPrize(prize, idempotencyKeyRef.current);
-      idempotencyKeyRef.current = null;
+      await joinPrize(prize, keyRef.current);
+      keyRef.current = null;
       setPopup('success');
     } catch (err) {
       setError(getErrorMessage(err));
@@ -46,78 +63,75 @@ function JoinBox({ prize, compact = false }) {
     }
   }
 
-  function handleEarnDemo() {
-    earnBonus(prize.currency, bonusAmount);
-    setPopup('confirm');
-  }
-
-  function renderButton() {
-    if (compact && status !== 'active') {
+  function renderAction() {
+    if (status === 'upcoming') return <NotifyButton />;
+    if (status === 'ended') {
       return (
-        <Link to={`/giveaway/${prize.slug}`} className="btn btn-outline-green w-100">
-          {status === 'ended' ? 'View results' : 'Preview'}
-        </Link>
+        <>
+          <p className={styles.state}>This giveaway has ended.</p>
+          <Link to="/#winners" className="btn btn-green w-100">View winners</Link>
+        </>
       );
     }
-    if (status === 'upcoming') {
-      return <button className="btn btn-green w-100" disabled>Opens soon</button>;
-    }
-    if (status === 'ended') {
-      return <Link to="/#winners" className="btn btn-green w-100">View winners</Link>;
-    }
     if (!user) {
-      return <button className="btn btn-green w-100" onClick={() => setPopup('login')}>{compact ? 'Join Now' : `Join for ${fee}`}</button>;
-    }
-    if (hasJoined) {
-      return <div className={styles.joined}>✓ {compact ? "You're in" : "You're participating in this giveaway"}</div>;
-    }
-    if (!enough && compact) {
       return (
-        <button type="button" className="btn btn-outline-green w-100" onClick={() => setPopup('earn')}>
-          {formatFee(shortfall, prize.currency)} short
+        <button type="button" className="btn btn-green w-100" onClick={() => setPopup('login')}>
+          Login / Sign up to participate
         </button>
       );
     }
-    if (!enough) {
+    if (hasJoined) {
+      return (
+        <div className={styles.joined}>
+          <strong>✓ You're already participating</strong>
+          <span>Your entry has been recorded. Your entries in this giveaway: 1</span>
+          <Link to="/?filter=joined#prizes">View all my entries</Link>
+        </div>
+      );
+    }
+    if (enteredOther) {
+      return (
+        <div className={styles.joined}>
+          <strong>You've already entered this giveaway</strong>
+          <span>Each account gets one entry per giveaway, for one prize.</span>
+          <Link to="/?filter=joined#prizes">View my entry</Link>
+        </div>
+      );
+    }
+    if (shortfall > 0) {
       return (
         <>
           <p className={styles.error}>
-            Not enough balance. You need {formatFee(shortfall, prize.currency)} more.
+            Insufficient {unit}. You need {formatFee(shortfall, prize.currency)} more to participate.
           </p>
-          <button type="button" className="btn btn-outline-green w-100" onClick={() => setPopup('earn')}>
-            Earn more
-          </button>
+          <Link to={`/earn?currency=${prize.currency}`} className="btn btn-green w-100">Earn more {unit}</Link>
         </>
       );
     }
     return (
-      <button
-        className="btn btn-green w-100"
-        onClick={() => {
-          setError('');
-          setPopup('confirm');
-        }}
-      >
-        {compact ? 'Join Now' : `Join for ${fee}`}
-      </button>
+      <>
+        <p className={styles.enough}>✓ You have enough {unit}</p>
+        <button type="button" className="btn btn-green w-100" onClick={() => setPopup('confirm')}>
+          Join Giveaway – {fee}
+        </button>
+      </>
     );
   }
 
   return (
-    <div className={compact ? undefined : styles.box}>
-      {!compact && user && status === 'active' && !hasJoined && (
-        <p className={styles.balance}>
-          Your balance: <strong>{formatFee(balance, prize.currency)}</strong>
-        </p>
+    <div className={styles.box}>
+      <div className={styles.row}><span>Entry fee</span><strong>{fee}</strong></div>
+      {user && status === 'active' && !hasJoined && (
+        <div className={styles.row}><span>Your balance</span><strong>{formatFee(balance, prize.currency)}</strong></div>
       )}
-
-      {renderButton()}
+      <div className={styles.action}>{renderAction()}</div>
 
       {popup === 'login' && (
         <Modal title="Login required" onClose={closePopup}>
-          <p>Please log in to your VELOOP Rewards account before joining.</p>
-          <button className="btn btn-green w-100" onClick={() => navigate(`/login?next=/giveaway/${prize.slug}`)}>
-            Go to login
+          <p>Please login to your VELOOP Rewards account before participating in this giveaway.</p>
+          <button type="button" className="btn btn-green w-100 mb-2" onClick={() => navigate(login)}>Login</button>
+          <button type="button" className="btn btn-outline-green w-100" onClick={() => navigate(`${login}&signup=1`)}>
+            Create account
           </button>
         </Modal>
       )}
@@ -127,13 +141,14 @@ function JoinBox({ prize, compact = false }) {
           <p className="fw-semibold">{prize.name}</p>
           <div className={styles.row}><span>Entry fee</span><strong>{fee}</strong></div>
           <div className={styles.row}><span>Your balance</span><strong>{formatFee(balance, prize.currency)}</strong></div>
-          <div className={styles.row}><span>After joining</span><strong>{formatFee(balance - prize.entryFee, prize.currency)}</strong></div>
-          <p className={styles.note}>By continuing, you confirm that you have read the rules and terms.</p>
-          {error && <p className={styles.error}>{error}</p>}
+          <div className={styles.row}><span>Balance after joining</span><strong>{formatFee(balance - prize.entryFee, prize.currency)}</strong></div>
+          <p className={styles.note}>You get one entry per giveaway, so this is your only pick.</p>
+          <p className={styles.note}>By continuing, you confirm that you have reviewed the giveaway rules and terms.</p>
+          {error && <p className={styles.error} role="alert">{error}</p>}
           <div className="d-flex gap-2">
-            <button className="btn btn-outline-green flex-fill" onClick={closePopup} disabled={joining}>Cancel</button>
-            <button className="btn btn-green flex-fill" onClick={handleConfirm} disabled={joining}>
-              {joining ? 'Joining...' : 'Confirm & Join'}
+            <button type="button" className="btn btn-outline-green flex-fill" onClick={closePopup} disabled={joining}>Cancel</button>
+            <button type="button" className="btn btn-green flex-fill" onClick={handleConfirm} disabled={joining}>
+              {joining ? <><span className={styles.spinner} aria-hidden="true" /> Joining Giveaway...</> : 'Confirm & Join'}
             </button>
           </div>
         </Modal>
@@ -141,26 +156,11 @@ function JoinBox({ prize, compact = false }) {
 
       {popup === 'success' && (
         <Modal title="You're in!" onClose={closePopup}>
-          <p>Your entry for the {prize.name} has been recorded. {fee} was deducted.</p>
-          <button className="btn btn-green w-100" onClick={closePopup}>Done</button>
-        </Modal>
-      )}
-
-      {popup === 'earn' && (
-        <Modal title="Earn more rewards" onClose={closePopup}>
-          <p className="mb-2">
-            You need <strong>{formatFee(shortfall, prize.currency)}</strong> more to join {prize.name}.
-          </p>
-          <ul className={styles.earnList}>
-            <li>Complete daily VELOOP tasks and streaks</li>
-            <li>Refer a friend after they verify their account</li>
-            <li>Check seasonal bonus challenges</li>
-          </ul>
-          {!useApiMode && (
-            <button type="button" className="btn btn-green w-100" onClick={handleEarnDemo}>
-              Claim demo bonus (+{formatFee(bonusAmount, prize.currency)})
-            </button>
-          )}
+          <div className={styles.tick} aria-hidden="true">✓</div>
+          <p className="text-center">Your participation for the {prize.name} giveaway has been successfully recorded.</p>
+          <div className={styles.row}><span>Entry fee</span><strong>{fee}</strong></div>
+          <p className={styles.note}>Good luck!</p>
+          <button type="button" className="btn btn-green w-100" onClick={closePopup}>View Giveaway</button>
         </Modal>
       )}
     </div>

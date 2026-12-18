@@ -7,7 +7,7 @@ import styles from './DemoBar.module.css';
 // Collapsed floating preview controls in the bottom-right corner
 function DemoBar() {
   const [open, setOpen] = useState(false);
-  const { status, setStatus, loggedIn, login, logout, lowBalance, setLowBalance, reset } = useApp();
+  const { status, setStatus, loggedIn, login, logout, lowBalance, setLowBalance, claimExpired, setClaimExpired, reset } = useApp();
   const { reload } = useData();
   const [failRequests, setFailRequests] = useState(localStorage.getItem('veloop-fail') === '1');
 
@@ -64,6 +64,11 @@ function DemoBar() {
       <label className={styles.check}>
         <input type="checkbox" checked={lowBalance} onChange={(e) => setLowBalance(e.target.checked)} />
         <span>Low balance</span>
+      </label>
+
+      <label className={styles.check}>
+        <input type="checkbox" checked={claimExpired} onChange={(e) => setClaimExpired(e.target.checked)} />
+        <span>Claim window expired</span>
       </label>
 
       <label className={styles.check}>

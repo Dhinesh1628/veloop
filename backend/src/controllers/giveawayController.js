@@ -52,6 +52,8 @@ export async function getPrevious(req, res) {
       list.push({
         userId: maskUserId(w.user.userId),
         prize: prize?.name,
+        category: prize?.type,
+        status: 'Winner',
         giveaway: giveaway.title,
         date: giveaway.endAt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
       });
@@ -120,4 +122,26 @@ export async function getMyHistory(req, res) {
   });
 
   res.json({ entries });
+}
+
+// GET /api/giveaways/:id
+export async function getGiveaway(req, res) {
+  const giveaway = await findGiveaway(req.params.id);
+  // upcoming giveaways stay private until they start
+  if (giveaway.getStatus() === 'upcoming') throw new ApiError(404, 'GIVEAWAY_NOT_FOUND');
+  res.json({ giveaway: formatGiveaway(giveaway), prizes: giveaway.prizes.map(formatPrize) });
+}
+
+// GET /api/giveaways/:id/my-status
+export async function getMyStatus(req, res) {
+  const giveaway = await findGiveaway(req.params.id);
+  const entries = await Participation.find({ user: req.user._id, giveaway: giveaway._id });
+  res.json({ status: giveaway.getStatus(), joined: entries.map((e) => e.prizeId) });
+}
+
+// GET /api/giveaways/:id/my-claim   only the caller's own claim status, no private details
+export async function getMyClaim(req, res) {
+  const giveaway = await findGiveaway(req.params.id);
+  const claims = await PrizeClaim.find({ user: req.user._id, giveaway: giveaway._id });
+  res.json({ claims: claims.map((c) => ({ prizeId: c.prizeId, status: c.status })) });
 }

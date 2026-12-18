@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { getCurrent, getPrevious, getWinners, getMe, getMyHistory } from '../controllers/giveawayController.js';
+import { getCurrent, getPrevious, getWinners, getMe, getMyHistory, getGiveaway, getMyStatus, getMyClaim } from '../controllers/giveawayController.js';
 import { joinGiveaway } from '../controllers/joinController.js';
 import { submitClaim } from '../controllers/claimController.js';
 import { login } from '../controllers/authController.js';
@@ -23,7 +23,11 @@ router.get('/me/history', requireAuth, requireNotBlocked, readLimiter, getMyHist
 
 router.get('/giveaways/current', readLimiter, getCurrent);
 router.get('/giveaways/previous', readLimiter, getPrevious);
+router.get('/giveaways/previous/winners', readLimiter, getPrevious);
+router.get('/giveaways/:id', readLimiter, getGiveaway);
 router.get('/giveaways/:id/winners', optionalAuth, readLimiter, getWinners);
+router.get('/giveaways/:id/my-status', requireAuth, requireNotBlocked, readLimiter, getMyStatus);
+router.get('/giveaways/:id/my-claim', requireAuth, requireNotBlocked, readLimiter, getMyClaim);
 router.post('/giveaways/:id/join', requireAuth, requireNotBlocked, actionLimiter, joinGiveaway);
 router.post('/giveaways/:id/claim', requireAuth, requireNotBlocked, actionLimiter, submitClaim);
 

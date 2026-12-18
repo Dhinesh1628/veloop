@@ -3,6 +3,7 @@ import Modal from '../Modal/Modal';
 import { useApp } from '../../context/AppContext';
 import { useData } from '../../context/DataContext';
 import { getErrorMessage } from '../../services/api';
+import { CLAIM_DAYS } from '../../data/content';
 import styles from './ClaimForm.module.css';
 
 const addressFields = [
@@ -26,13 +27,19 @@ const fieldsByType = {
 const CLAIM_STEPS = [
   { key: 'submitted', label: 'Submitted' },
   { key: 'processing', label: 'Verifying' },
-  { key: 'delivered', label: 'Dispatched' },
+  { key: 'delivered', label: 'Delivered' },
 ];
+
+const STATUS_TEXT = {
+  submitted: 'Claim submitted ✓ Our team will process your prize.',
+  processing: 'Prize verification in progress.',
+  delivered: 'Prize delivered ✓',
+};
 
 // Shown only when the logged in user is in the winners list
 function ClaimForm() {
-  const { status, user, claimed, claimStatus, claimDetails, submitClaim, advanceClaimStatus } = useApp();
-  const { prizes, currentWinners } = useData();
+  const { status, user, claimed, claimStatus, claimDetails, claimExpired, submitClaim, advanceClaimStatus } = useApp();
+  const { prizes, currentWinners, giveaway } = useData();
   const [open, setOpen] = useState(false);
   const [sending, setSending] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -42,13 +49,14 @@ function ClaimForm() {
 
   if (status !== 'ended' || !user) return null;
 
-  if (!prize) {
-    return (
-      <div className="container mb-4">
-        <div className={styles.banner}>Thanks for participating! Better luck next time.</div>
-      </div>
-    );
-  }
+  // only winners see anything here; everyone else gets the message in the Winners section
+  if (!prize) return null;
+
+  // the demo can "end" a giveaway early, so count from today when the end date is still ahead
+  const closed = Math.min(new Date(giveaway.endDate).getTime(), Date.now());
+  const deadline = new Date(closed + CLAIM_DAYS * 86400000);
+  const expired = !claimed && (claimExpired || Date.now() > new Date(giveaway.endDate).getTime() + CLAIM_DAYS * 86400000);
+  const deadlineText = deadline.toLocaleDateString('en-IN', { dateStyle: 'medium' });
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -88,8 +96,10 @@ function ClaimForm() {
           <h2>Congratulations! You won the {prize.name}</h2>
           <p>
             {claimed
-              ? `Claim status: ${CLAIM_STEPS[Math.max(0, activeStepIndex)].label}${destinationText ? ` · ${destinationText}` : ''}`
-              : 'Submit your details within 7 days.'}
+              ? `${STATUS_TEXT[claimStatus] || STATUS_TEXT.submitted}${destinationText ? ` · ${destinationText}` : ''}`
+              : expired
+                ? 'Claim window expired.'
+                : `${giveaway.title} · Winner ✓ · Claim by ${deadlineText}`}
           </p>
 
           {claimed && (
@@ -106,7 +116,7 @@ function ClaimForm() {
           )}
         </div>
 
-        {!claimed ? (
+        {expired ? null : !claimed ? (
           <button className="btn btn-green" onClick={() => setOpen(true)}>Claim your prize</button>
         ) : (
           claimStatus !== 'delivered' && (
@@ -125,6 +135,10 @@ function ClaimForm() {
       {open && (
         <Modal title="Claim your prize" onClose={() => setOpen(false)}>
           <form onSubmit={handleSubmit}>
+            <p className="small text-muted">
+              You won {prize.name} in {giveaway.title}. Claim by {deadlineText}.{' '}
+              {prize.type === 'physical' ? 'We need your delivery details.' : 'Enter the email where you want to receive it.'}
+            </p>
             {fields.map((field) => {
               const hintId = field.hint ? `claim-hint-${field.name}` : undefined;
               return (

@@ -2,12 +2,12 @@ import { Trophy } from 'lucide-react';
 import { maskUserId } from '../../utils/helpers';
 import styles from './WinnerTicker.module.css';
 
-function WinnerTicker({ winners }) {
+function WinnerTicker({ winners, demo }) {
   return (
     <div className={styles.wrapper}>
       <div className="container d-flex align-items-center gap-3">
         <span className={styles.heading}>
-          <Trophy size={16} /> Past winners
+          <Trophy size={16} /> {demo ? 'Demo winners' : 'Past winners'}
         </span>
         <div className={styles.window}>
           <div className={styles.track}>

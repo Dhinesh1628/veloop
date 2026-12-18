@@ -20,6 +20,7 @@ const initialState = {
   claimed: false,
   claimStatus: 'none', // none | submitted | processing | delivered
   claimDetails: null,
+  claimExpired: false, // demo switch
 };
 
 function loadState() {
@@ -74,7 +75,7 @@ function useMockState() {
   async function joinPrize(prize) {
     await wait(1000); // fake network delay
     setState((prev) => {
-      if (prev.joined.includes(prize.id)) return prev;
+      if (prev.joined.length > 0) return prev; // one entry per giveaway
       const current = prev.lowBalance ? LOW_BALANCES : prev.balances;
       const balanceBefore = current[prize.currency];
       const balanceAfter = Math.max(0, balanceBefore - prize.entryFee);
@@ -147,6 +148,7 @@ function useMockState() {
     logout: () => update({ loggedIn: false }),
     setStatus: (status) => update({ status, claimed: false, claimStatus: 'none', claimDetails: null }),
     setLowBalance: (lowBalance) => update({ lowBalance }),
+    setClaimExpired: (claimExpired) => update({ claimExpired, claimed: false, claimStatus: 'none', claimDetails: null }),
     submitClaim,
     advanceClaimStatus,
     reset: () => {
@@ -199,6 +201,7 @@ function useApiState() {
     claimStatus: claim?.status || 'none',
     claimDetails: claim?.destination || null,
     lowBalance: false,
+    claimExpired: false, // the server enforces the real deadline
 
     async login(userId, password) {
       const { token } = await api.login(userId, password);
@@ -238,6 +241,7 @@ function useApiState() {
     // These only exist to demo states in mock mode
     earnBonus: () => {},
     setLowBalance: () => {},
+    setClaimExpired: () => {},
     reset: () => {},
   };
 }

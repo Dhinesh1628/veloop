@@ -12,8 +12,8 @@ const participationSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-// One entry per user per prize per giveaway. The database enforces it,
+// One entry per user per giveaway event. The database enforces it,
 // so two requests at the same time can't both get through.
-participationSchema.index({ user: 1, giveaway: 1, prizeId: 1 }, { unique: true });
+participationSchema.index({ user: 1, giveaway: 1 }, { unique: true });
 
 export default mongoose.model('Participation', participationSchema);

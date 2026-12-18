@@ -1,8 +1,9 @@
+import { Link } from 'react-router-dom';
 import styles from './HowItWorks.module.css';
 
 const steps = [
   { title: 'Sign up or log in', text: 'You need a VELOOP Rewards account to join.' },
-  { title: 'Complete tasks', text: 'Earn VEs, SVEs and Tokens from eligible activities.' },
+  { title: 'Complete tasks', text: 'Earn VEs, SVEs and Tokens from eligible activities.', link: '/earn' },
   { title: 'Join a prize', text: 'Pick a prize and pay its entry fee from your balance.' },
   { title: 'Winners announced', text: 'Winners are picked at random after the giveaway ends.' },
 ];
@@ -21,6 +22,7 @@ function HowItWorks() {
                 <span className={styles.number}>{index + 1}</span>
                 <h3>{step.title}</h3>
                 <p>{step.text}</p>
+                {step.link && <Link to={step.link}>See ways to earn</Link>}
               </div>
             </div>
           ))}

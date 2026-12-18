@@ -1,4 +1,6 @@
 import mongoose from 'mongoose';
+import { createHmac } from 'node:crypto';
+import FraudEvent from '../models/FraudEvent.js';
 import Giveaway from '../models/Giveaway.js';
 import User from '../models/User.js';
 import Participation from '../models/Participation.js';
@@ -23,7 +25,9 @@ function receipt(tx) {
 export async function joinGiveaway(req, res) {
   const { prizeId } = req.body || {};
   const key = req.get('Idempotency-Key')?.trim() || undefined;
-  const deviceId = (req.get('X-Device-Id') || '').slice(0, 64);
+  const rawDevice = (req.get('X-Device-Id') || '').slice(0, 64);
+  // only a keyed hash of the device identifier is ever stored
+  const deviceId = rawDevice ? createHmac('sha256', process.env.JWT_SECRET).update(rawDevice).digest('hex') : '';
   if (typeof prizeId !== 'string' || !prizeId.trim() || (key && key.length > 100)) {
     throw new ApiError(400, 'VALIDATION_ERROR');
   }
@@ -40,6 +44,7 @@ export async function joinGiveaway(req, res) {
       result,
       ip: req.ip,
       deviceId: deviceId || undefined,
+      requestId: key,
       ...extra,
     });
 
@@ -64,7 +69,7 @@ export async function joinGiveaway(req, res) {
     if (previous) return res.json(receipt(previous));
   }
 
-  if (await Participation.exists({ user: req.user._id, giveaway: giveaway._id, prizeId })) {
+  if (await Participation.exists({ user: req.user._id, giveaway: giveaway._id })) {
     await log('DUPLICATE_ATTEMPT', 'ALREADY_PARTICIPATING');
     throw new ApiError(409, 'ALREADY_PARTICIPATING');
   }
@@ -75,6 +80,19 @@ export async function joinGiveaway(req, res) {
     ip: req.ip,
     deviceId,
   });
+  if (risk.blocked || risk.riskLevel !== 'LOW') {
+    await FraudEvent.create({
+      user: req.user._id,
+      giveaway: giveaway._id,
+      prizeId,
+      deviceHash: deviceId || undefined,
+      riskScore: risk.riskScore,
+      riskLevel: risk.riskLevel,
+      reason: 'Several accounts joining from one device or network',
+      signals: { hasDevice: Boolean(deviceId), ip: req.ip },
+      action: risk.blocked ? 'BLOCKED' : 'FLAGGED',
+    });
+  }
   if (risk.blocked) {
     await log('JOIN_REJECTED', 'SUSPICIOUS_ACTIVITY', {
       riskScore: risk.riskScore,
@@ -97,7 +115,7 @@ export async function joinGiveaway(req, res) {
       );
       if (!before) {
         const balance = (await User.findById(req.user._id).session(session)).balances[currency];
-        throw new ApiError(402, 'INSUFFICIENT_BALANCE', { currency, shortBy: entryFee - balance });
+        throw new ApiError(402, `INSUFFICIENT_${currency}_BALANCE`, { currency, shortBy: entryFee - balance });
       }
 
       [tx] = await EntryTransaction.create(
@@ -148,6 +166,7 @@ export async function joinGiveaway(req, res) {
     await session.endSession();
   }
 
+  await log('ENTRY_FEE_DEDUCTED', 'SUCCESS', { amount: entryFee, currency });
   await log('JOIN_GIVEAWAY', 'SUCCESS', {
     amount: entryFee,
     currency,

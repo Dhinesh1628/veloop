@@ -22,13 +22,9 @@ export function formatNumber(n) {
   return num.toLocaleString('en-IN');
 }
 
-// Studio cut-outs of the bundled photos. Any other image path from the server is used as it is.
-const CUTOUTS = {
-  '/assets/prizes/iphone.jpg': '/assets/prizes/iphone.webp',
-  '/assets/prizes/watch.jpg': '/assets/prizes/watch.webp',
-  '/assets/prizes/airpods.jpg': '/assets/prizes/airpods.webp',
-};
-
-export function productImage(path) {
-  return CUTOUTS[path] || path;
+export function timeLeft(endDate) {
+  const ms = new Date(endDate).getTime() - Date.now();
+  if (ms <= 0) return 'Closed';
+  const days = Math.floor(ms / 86400000);
+  return days >= 1 ? `${days} ${days === 1 ? 'day' : 'days'} left` : `${Math.max(1, Math.floor(ms / 3600000))}h left`;
 }

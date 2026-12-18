@@ -1,10 +1,117 @@
-# VELOOP Rewards – Giveaway Page
+# VELOOP Rewards – Giveaway
 
-Giveaway section for VELOOP Rewards. React + Vite, Bootstrap, CSS Modules.
+A giveaway section for VELOOP Rewards: members spend VEs, SVEs or Tokens to enter a draw for devices and gift cards.
+
+> Demo build. The winners, statistics, accounts and legal wording are sample or draft content. See "Before launch".
+
+## Features
+
+- Main page: banner with countdown and prize line-up, statistics, prize cards, how it works, winners, trust, rules, FAQ
+- Prize page (`/giveaway/:slug`): fee, balance check, winners and entries, 7-step timeline, terms, about the prize
+- "Join Now" only opens the prize page. Joining needs a confirmation there
+- One entry per account per giveaway, enforced by a database index
+- Current and previous winners with masked IDs, winner claim form with deadline and status
+- Ways to earn, Terms, Privacy and Support pages
+- Admin dashboard: claims, CSV export, block members, end a giveaway, select winners
+
+## Giveaway states
+
+| State | What the visitor sees |
+| --- | --- |
+| Upcoming | Countdown to opening, "Notify Me" (saved on the device only) |
+| Active | Countdown, "Join Now", winners tab says the giveaway is live |
+| Ended | "Selecting winners..." reveal, winners, claim button for winners |
+
+In API mode the server clock decides the state.
+
+## Winners and claims
+
+The server picks winners at random from recorded entries, up to each prize's winner count, leaving out blocked accounts. Public lists mask member IDs. A winner has 7 days after closing to claim: an address for devices, an email for gift cards and vouchers. A claim moves through submitted, processing and delivered. After 7 days it shows as expired.
+
+## Stack
+
+React 19, Vite, React Router, Bootstrap 5, CSS Modules, lucide-react. Backend: Node, Express, MongoDB with Mongoose, JWT, Helmet, rate limiting.
+
+## Install and run
+
+Frontend only, with sample data:
+
+```
+npm install
+npm run dev
+```
+
+The "Preview" button (bottom right) switches giveaway state, login, low balance, expired claim and a fake API error. It only shows in this mode.
+
+Full stack, with a temporary in-memory database:
+
+```
+cd backend
+npm install
+npm run dev:memory        # add -- --ended to start with results out
+```
+
+```
+npm run dev:api           # second terminal, project root
+```
+
+Demo member IDs: `VE10025` (normal), `VE20001` (low balance), `VE90001` (admin), password `demo1234`.
+
+With a real MongoDB (Atlas or a replica set), copy `backend/.env.example` to `backend/.env`, then run `npm run seed` and `npm run dev` in `backend`. The one-entry index changed from per prize to per giveaway: an existing database needs its `participations` indexes rebuilt (the seed script does this but erases data).
+
+## Build, lint and test
+
+```
+npm run lint
+npm run build
+cd backend && npm test
+```
+
+## Folder structure and components
+
+```
+src/
+  components/   Navbar, Hero, Stats, WinnerTicker, PrizeCard, JoinBox, Countdown, HowItWorks,
+                Winners, ClaimForm, Trust, Rules, Faq, Footer, Modal, NotifyButton, PageState, DemoBar
+  pages/        Giveaway, GiveawayDetail, Earn, Info, Login, Admin, NotFound
+  context/      AppContext (user and entries), DataContext (giveaway data, loading, errors)
+  services/     api.js (backend calls, mock fallback when no API is configured)
+  data/         giveawayData.js (sample data), content.js (page copy)
+  hooks/ utils/
+backend/
+  src/          models, controllers, routes, middleware, utils
+  scripts/      seed, selectWinners, devMemory
+  tests/
+```
+
+`JoinBox` holds the whole join flow and exports `CardAction`, the link used on cards.
+
+## Sample data
+
+`src/data/giveawayData.js` holds the giveaway, prizes (fee, currency, winner count, type), winners, rules and FAQ. The backend seed imports the same prize list. Prize behaviour comes from these fields, not from prize names.
+
+## Backend integration
+
+Set `VITE_API_URL` to the backend address. Endpoints, request and response shapes and error codes are in [backend/README.md](backend/README.md). The fee, currency, balance, state and winners all come from the server.
+
+## Responsive behaviour and animation
+
+Checked at 320, 768, 1024, 1440 and 1920px. Statistics go to two columns and the banner line-up to a 2 x 2 grid on phones. Animations: loader, banner pointer depth, winner slider (pauses on hover), winner reveal, success tick. Reduced-motion settings are respected.
+
+## Screenshots and live demo
+
+Not added yet. The project is not deployed.
+
+## Before launch
+
+- VELOOP to supply: company name, support contact, privacy retention, final terms and refund policy
+- Legal advice on paid-entry draws if VEs, SVEs or Tokens can be bought with money
+- Confirm the prize colour and model match the artwork (the iPhone art is purple, the description says Natural Titanium)
+- Real VELOOP login and wallet, and no seeded demo accounts
+- Email reminders for "Notify Me"
+- Deploy frontend, backend and MongoDB Atlas
 
 ## Progress
-
-### Done (18 days)
 
 | Day | Work |
 | --- | --- |
@@ -27,71 +134,3 @@ Giveaway section for VELOOP Rewards. React + Vite, Bootstrap, CSS Modules.
 | 17 | Block/unblock members from the admin dashboard; blocked members can't join or claim; actions are audit logged |
 | 18 | CSV export of prize claims for fulfilment (admin only, formula-safe), proxy fix so the fraud check sees real visitor IPs on Render, 24 API tests |
 
-### To do
-- Connect the real VELOOP login (current accounts are seeded demo accounts)
-- Change the seeded demo passwords before any public deploy
-- Official VELOOP image assets
-- Deploy frontend to Vercel and backend to Render, with MongoDB Atlas
-
-## Run
-
-### Frontend only (mock data)
-
-```
-npm install
-npm run dev
-```
-
-The "Preview" button in the bottom-right switches giveaway status, login, low balance and a fake API error. It only shows in mock mode.
-
-### Full stack (frontend + backend)
-
-Terminal 1, the API with a temporary in-memory database (no MongoDB install needed):
-
-```
-cd backend
-npm install
-npm run dev:memory
-```
-
-Use `npm run dev:memory -- --ended` to start with the giveaway ended and VE10025 as an Apple Watch winner.
-The first run downloads a MongoDB server binary into `backend/node_modules/.cache`.
-
-Terminal 2, the frontend pointed at the API:
-
-```
-npm run dev:api
-```
-
-Log in with member ID `VE10025` (normal balance), `VE20001` (low balance), or `VE90001` (admin). The password for all of them is `demo1234`.
-
-With a real MongoDB (Atlas or a local replica set), copy `backend/.env.example` to `backend/.env`, fill it in, then run `npm run seed` and `npm run dev` in `backend`.
-
-### Tests
-
-```
-cd backend
-npm test
-```
-
-API endpoints and error codes are in [backend/README.md](backend/README.md).
-
-## Folder structure
-
-```
-src/
-  components/   Navbar, Hero, Countdown, Stats, WinnerTicker, PrizeCard, HowItWorks, Faq, Footer,
-                JoinBox, Modal, Winners, ClaimForm, Rules, DemoBar, PageState
-  pages/        Giveaway, GiveawayDetail, Login, NotFound
-  context/      AppContext.jsx (user state), DataContext.jsx (giveaway data, loading, errors)
-  services/     api.js (backend calls, mock fallback)
-  data/         giveawayData.js
-  hooks/        useCountdown.js
-  utils/        helpers.js
-backend/
-  src/          app.js, server.js, models/, controllers/, routes/, middleware/, utils/
-  scripts/      seed.js, selectWinners.js, devMemory.js
-  tests/        api.test.js
-```
-
-Product photo credits are in `public/assets/prizes/CREDITS.md`.

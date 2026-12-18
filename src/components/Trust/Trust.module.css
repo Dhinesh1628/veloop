@@ -1,0 +1,4 @@
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.grid li { padding: 28px; border-radius: 24px; background: var(--bg); }
+.grid h3 { font-size: 19px; }
+.grid p { margin: 0; font-size: 15px; color: var(--muted); }

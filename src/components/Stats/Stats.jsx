@@ -1,26 +1,30 @@
-import { formatNumber } from '../../utils/helpers';
+import { formatNumber, timeLeft } from '../../utils/helpers';
+import { useApp } from '../../context/AppContext';
+import { useData } from '../../context/DataContext';
+import { useApiMode } from '../../services/api';
 import styles from './Stats.module.css';
 
-// Worked out from the giveaway on screen, so every figure matches the data behind it.
 function Stats({ prizes }) {
-  const sum = (key) => prizes.reduce((total, p) => total + (Number(p[key]) || 0), 0);
-  const items = [
-    { value: prizes.length, label: 'Prizes this month' },
-    { value: formatNumber(sum('winnerCount')), label: 'Winners to be drawn' },
-    { value: formatNumber(sum('participants')), label: 'Entries so far' },
-  ];
+  const { status } = useApp();
+  const { giveaway, stats } = useData();
+  const winners = prizes.reduce((sum, p) => sum + p.winnerCount, 0);
+  const entries = prizes.reduce((sum, p) => sum + p.participants, 0);
+  const ends = ['Giveaway ends in', status === 'active' ? timeLeft(giveaway.endDate) : status === 'ended' ? 'Ended' : 'Opens soon'];
+
+  // the server has no lifetime totals, so API mode shows only what it really knows
+  const items = useApiMode
+    ? [['Prizes this giveaway', prizes.length], ['Winners to be drawn', winners], ['Entries so far', formatNumber(entries)], ends]
+    : [['Total giveaways', stats.totalGiveaways], ['Total participants', `${formatNumber(stats.totalParticipants)}+`], ['Prizes won', `${formatNumber(stats.prizesWon)}+`], ends];
 
   return (
-    <div className="container">
-      <dl className={styles.stats}>
-        {items.map((item) => (
-          <div key={item.label} className={styles.item}>
-            <dt>{item.label}</dt>
-            <dd>{item.value}</dd>
-          </div>
+    <section className="container" aria-label="Giveaway statistics">
+      <dl className={styles.grid}>
+        {items.map(([label, value]) => (
+          <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
         ))}
       </dl>
-    </div>
+      {!useApiMode && <p className={styles.note}>Sample figures for development, not real VELOOP statistics.</p>}
+    </section>
   );
 }
 

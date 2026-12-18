@@ -124,7 +124,7 @@ test('not enough balance is rejected without charging', async () => {
   const res = await call('POST', '/giveaways/GW-2026-12/join', { token, body: { prizeId: 'PRIZE-003' } });
 
   assert.equal(res.status, 402);
-  assert.equal(res.body.code, 'INSUFFICIENT_BALANCE');
+  assert.equal(res.body.code, 'INSUFFICIENT_SVE_BALANCE');
   assert.deepEqual(res.body.details, { currency: 'SVE', shortBy: 420 });
   assert.equal(await balance('VE20001', 'SVE'), 80);
   assert.equal(await entries('VE20001', 'PRIZE-003'), 0);
@@ -255,9 +255,9 @@ test('admin routes reject non-admins and allow claim updates and winner selectio
 
 test('rapid multi-account joins from the same device trigger fraud block', async () => {
   const headers = { 'X-Device-Id': 'shared-device-999' };
-  const u1 = await loginAs('VE37910');
-  const u2 = await loginAs('VE38023');
-  const u3 = await loginAs('VE38136');
+  const u1 = await loginAs('VE53730');
+  const u2 = await loginAs('VE53843');
+  const u3 = await loginAs('VE53956');
 
   const r1 = await call('POST', '/giveaways/GW-2026-12/join', { token: u1, headers, body: { prizeId: 'PRIZE-001' } });
   const r2 = await call('POST', '/giveaways/GW-2026-12/join', { token: u2, headers, body: { prizeId: 'PRIZE-001' } });
@@ -374,35 +374,37 @@ test('behind a proxy, members on different IPs are not blocked as one', async ()
   }
 });
 
-test('idempotency key is scoped per prize and empty key is ignored', async () => {
+test('one entry per giveaway: a second prize is rejected without charging', async () => {
   const token = await loginAs('VE10025');
-  const r1 = await call('POST', '/giveaways/GW-2026-12/join', {
-    token,
-    headers: { 'Idempotency-Key': 'shared-key' },
-    body: { prizeId: 'PRIZE-004' },
-  });
-  const r2 = await call('POST', '/giveaways/GW-2026-12/join', {
-    token,
-    headers: { 'Idempotency-Key': 'shared-key' },
-    body: { prizeId: 'PRIZE-003' },
-  });
-  assert.equal(r1.status, 201);
-  assert.equal(r2.status, 201);
-  assert.notEqual(r1.body.transactionId, r2.body.transactionId);
+  const headers = { 'Idempotency-Key': 'shared-key' };
+  const first = await call('POST', '/giveaways/GW-2026-12/join', { token, headers, body: { prizeId: 'PRIZE-004' } });
+  const second = await call('POST', '/giveaways/GW-2026-12/join', { token, headers, body: { prizeId: 'PRIZE-003' } });
+  assert.equal(first.status, 201);
+  assert.equal(second.status, 409);
+  assert.equal(second.body.code, 'ALREADY_PARTICIPATING');
+  const user = await User.findOne({ userId: 'VE10025' });
+  assert.equal(user.balances.SVE, 1200);
+});
 
-  const token2 = await loginAs('VE37910');
-  const r3 = await call('POST', '/giveaways/GW-2026-12/join', {
-    token: token2,
-    headers: { 'Idempotency-Key': '' },
-    body: { prizeId: 'PRIZE-001' },
-  });
-  const r4 = await call('POST', '/giveaways/GW-2026-12/join', {
-    token: token2,
-    headers: { 'Idempotency-Key': '' },
-    body: { prizeId: 'PRIZE-002' },
-  });
-  assert.equal(r3.status, 201);
-  assert.equal(r4.status, 201);
+test('two different prizes at the same time still create only one entry', async () => {
+  const token = await loginAs('VE10025');
+  const join = (prizeId) => call('POST', '/giveaways/GW-2026-12/join', { token, body: { prizeId } });
+  const results = await Promise.all([join('PRIZE-001'), join('PRIZE-002')]);
+  assert.deepEqual(results.map((r) => r.status).sort(), [201, 409]);
+  const demo = await User.findOne({ userId: 'VE10025' });
+  assert.equal(await mongoose.model('Participation').countDocuments({ user: demo._id }), 1);
+});
+
+test('an empty idempotency key is ignored', async () => {
+  for (const index of [218, 219]) {
+    const token = await loginAs('VE' + (30000 + index * 113));
+    const res = await call('POST', '/giveaways/GW-2026-12/join', {
+      token,
+      headers: { 'Idempotency-Key': '' },
+      body: { prizeId: 'PRIZE-001' },
+    });
+    assert.equal(res.status, 201);
+  }
 });
 
 test('invalid claimId returns 400 VALIDATION_ERROR instead of 500', async () => {
@@ -417,7 +419,7 @@ test('invalid claimId returns 400 VALIDATION_ERROR instead of 500', async () => 
 
 test('distinct devices on same IP are not falsely blocked for 5 joins', async () => {
   for (let i = 0; i < 5; i++) {
-    const token = await loginAs('VE' + (30000 + (70 + i) * 113));
+    const token = await loginAs('VE' + (30000 + (213 + i) * 113));
     const res = await call('POST', '/giveaways/GW-2026-12/join', {
       token,
       headers: { 'X-Device-Id': `unique-device-${i}` },
@@ -449,4 +451,25 @@ test('checkPassword handles malformed hashes without throwing', async () => {
   assert.equal(checkPassword('demo1234', null), false);
   assert.equal(checkPassword('demo1234', 'no-colon'), false);
   assert.equal(checkPassword('demo1234', 'salt:short'), false);
+});
+
+test('new read endpoints return only what the caller may see', async () => {
+  const token = await loginAs('VE10025');
+  await call('POST', '/giveaways/GW-2026-12/join', { token, body: { prizeId: 'PRIZE-001' } });
+  assert.equal((await call('GET', '/giveaways/GW-2026-12')).body.prizes.length, 6);
+  assert.deepEqual((await call('GET', '/giveaways/GW-2026-12/my-status', { token })).body.joined, ['PRIZE-001']);
+  assert.deepEqual((await call('GET', '/giveaways/GW-2026-12/my-claim', { token })).body.claims, []);
+  assert.equal((await call('GET', '/giveaways/GW-2026-12/my-status')).status, 401);
+  assert.equal((await call('GET', '/giveaways/previous/winners')).status, 200);
+});
+
+test('the device identifier is stored only as a hash', async () => {
+  const token = await loginAs('VE10025');
+  await call('POST', '/giveaways/GW-2026-12/join', {
+    token,
+    headers: { 'X-Device-Id': 'my-raw-device' },
+    body: { prizeId: 'PRIZE-001' },
+  });
+  const logs = await mongoose.model('AuditLog').find({ action: 'JOIN_GIVEAWAY' });
+  assert.match(logs[0].deviceId, /^[a-f0-9]{64}$/);
 });

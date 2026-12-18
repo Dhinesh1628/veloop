@@ -47,6 +47,18 @@ Login for the seeded demo accounts (password `demo1234`). **Replace with the rea
 - IDs are masked. The logged in user sees their own ID unmasked so the page can show "(You)".
 - Errors: `GIVEAWAY_NOT_FOUND` 404
 
+### GET /giveaways/:id
+Same shape as `/giveaways/current`. Upcoming giveaways return 404.
+
+### GET /giveaways/previous/winners
+Alias of `/giveaways/previous`.
+
+### GET /giveaways/:id/my-status
+- Auth: Bearer token. 200: `{ "status": "active", "joined": ["PRIZE-001"] }`
+
+### GET /giveaways/:id/my-claim
+- Auth: Bearer token. 200: `{ "claims": [{ "prizeId": "PRIZE-002", "status": "submitted" }] }`
+
 ### POST /giveaways/:id/join
 - Auth: Bearer token
 - Headers: `Idempotency-Key: <random id>` (optional, recommended)
@@ -65,7 +77,7 @@ Login for the seeded demo accounts (password `demo1234`). **Replace with the rea
 | `GIVEAWAY_NOT_ACTIVE` | 400 | not started yet |
 | `GIVEAWAY_ENDED` | 400 | already ended |
 | `ALREADY_PARTICIPATING` | 409 | already joined this prize |
-| `INSUFFICIENT_BALANCE` | 402 | details: `{ currency, shortBy }` |
+| `INSUFFICIENT_VE_BALANCE`, `..._SVE_...`, `..._TOKEN_...` | 402 | details: `{ currency, shortBy }` |
 | `RATE_LIMITED` | 429 | more than 20 requests a minute |
 
 How the join is protected:
