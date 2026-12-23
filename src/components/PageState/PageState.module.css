@@ -2,7 +2,7 @@
 .gift { position: relative; width: 80px; height: 90px; }
 .base, .lid { position: absolute; left: 0; background: var(--green); }
 .base { bottom: 0; width: 80px; height: 52px; border-radius: 0 0 10px 10px; }
-.lid { bottom: 55px; left: -4px; width: 88px; height: 16px; border-radius: 6px; animation: lid 1.8s var(--ease-out) infinite; }
+.lid { bottom: 55px; left: -4px; width: 88px; height: 16px; border-radius: 2px; animation: lid 1.8s var(--ease-out) infinite; }
 .base::after, .lid::after { content: ''; position: absolute; inset: 0 auto 0 50%; width: 12px; margin-left: -6px; background: #fff; opacity: 0.85; }
 .coin { position: absolute; left: 30px; bottom: 34px; width: 20px; height: 20px; border-radius: 50%; border: 4px solid #d9a93a; animation: coin 1.8s var(--ease-out) infinite; }
 .base { z-index: 1; }
@@ -21,8 +21,8 @@
 
 .skeletons span {
   height: 150px;
-  border-radius: 14px;
-  background: #e9e7e1;
+  border-radius: 2px;
+  background: #232327;
   animation: skeletonPulse 1.4s ease-in-out infinite;
 }
 

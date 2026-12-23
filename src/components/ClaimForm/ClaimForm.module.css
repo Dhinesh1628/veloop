@@ -5,7 +5,7 @@
   flex-wrap: wrap;
   gap: 16px;
   background: var(--green-light);
-  border: 1px solid rgba(8, 127, 91, 0.24);
+  border: 1px solid rgba(200, 241, 53, 0.35);
   border-radius: var(--radius-md);
   padding: 20px 24px;
 }
@@ -36,12 +36,12 @@
   font-size: 12px;
   font-weight: 600;
   padding: 4px 10px;
-  border-radius: 999px;
+  border-radius: 2px;
 }
 
 .stepDone {
   background: var(--green);
-  color: #fff;
+  color: #0a0a0a;
 }
 
 .stepPending {

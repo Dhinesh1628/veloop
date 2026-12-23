@@ -4,6 +4,6 @@
 .links { display: flex; flex-wrap: wrap; gap: 4px 24px; }
 .links a { display: inline-flex; align-items: center; min-height: var(--control); color: var(--muted); font-size: 12px; text-decoration: none; }
 .links a:hover { color: var(--text); }
-.copy { margin: 12px 0 0; padding-top: 16px; border-top: 1px solid #d2d2d7; font-size: 12px; color: var(--muted); }
+.copy { margin: 12px 0 0; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
 
-.logo img { margin-right: 6px; border-radius: 7px; vertical-align: middle; }
+.logo img { margin-right: 6px; border-radius: 2px; vertical-align: middle; }

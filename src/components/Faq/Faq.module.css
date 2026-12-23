@@ -1,6 +1,6 @@
 .faq { background: var(--bg); }
-.list { border-top: 1px solid #d8d8dc; }
-.item { border-bottom: 1px solid #d8d8dc; }
+.list { border-top: 1px solid var(--border); }
+.item { border-bottom: 1px solid var(--border); }
 .question {
   display: flex;
   align-items: center;

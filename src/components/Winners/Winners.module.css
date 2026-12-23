@@ -21,7 +21,7 @@
 .empty,
 .card {
   background: var(--bg);
-  border-radius: 24px;
+  border-radius: 2px;
   padding: 28px;
 }
 
@@ -106,7 +106,7 @@
 .toggle input { width: 18px; height: 18px; accent-color: var(--green); }
 
 .empty { text-align: center; }
-.searchInput, .filterSelect { border-radius: 980px; padding: 0 18px; }
+.searchInput, .filterSelect { border-radius: 2px; padding: 0 18px; }
 
 /* A calm reveal when the results appear: cards rise one after another. */
 .reveal > * { animation: reveal 0.6s var(--ease-out) backwards; }

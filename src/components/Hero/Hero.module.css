@@ -4,18 +4,18 @@
 @media (min-width: 1200px) { .hero { padding: 72px 0; } .layout { grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); gap: 80px; } }
 
 .eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 20px; font-size: 13px; color: #a1a1a6; }
-.pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid #3a3a3d; border-radius: 999px; font-weight: 600; color: #f5f5f7; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid #3a3a3d; border-radius: 2px; font-weight: 600; color: #f5f5f7; }
 .live::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--green-bright); }
 .title { margin: 0; color: inherit; font-size: clamp(34px, 4.6vw, 60px); line-height: 1.05; letter-spacing: -0.038em; text-wrap: balance; }
 .text { max-width: 480px; margin: 18px 0 0; font-size: 17px; line-height: 1.55; color: #a1a1a6; }
 .actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; margin-top: 28px; }
-.secondary { display: inline-flex; align-items: center; justify-content: center; min-height: var(--control); padding: 0 20px; border: 1px solid #47474b; border-radius: 999px; color: #f5f5f7; font-size: 14px; font-weight: 500; white-space: nowrap; }
+.secondary { display: inline-flex; align-items: center; justify-content: center; min-height: var(--control); padding: 0 20px; border: 1px solid #47474b; border-radius: 2px; color: #f5f5f7; font-size: 14px; font-weight: 500; white-space: nowrap; }
 .secondary:hover, .secondary:focus-visible { border-color: #f5f5f7; color: #fff; }
 .timer { margin-top: 36px; padding-top: 24px; border-top: 1px solid #262628; }
 .timer > p { margin: 0 0 10px; font-size: 13px; color: #a1a1a6; }
 .entries { margin: 16px 0 0; font-size: 14px; color: var(--green-bright); }
 
-.feature { margin: 0; overflow: hidden; border: 1px solid #262628; border-radius: 24px; background: #121214; }
+.feature { margin: 0; overflow: hidden; border: 1px solid #262628; border-radius: 2px; background: #121214; }
 .stage { position: relative; display: block; height: clamp(250px, 34vw, 400px); background: radial-gradient(ellipse 70% 62% at 50% 46%, #2b2b30 0%, #121214 100%); }
 .stage img { position: absolute; inset: 32px; width: calc(100% - 64px); height: calc(100% - 64px); object-fit: contain; filter: drop-shadow(0 24px 24px rgba(0, 0, 0, 0.55)); transition: transform 0.6s var(--ease-out); }
 .stage:hover img { transform: scale(1.03); }

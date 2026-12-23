@@ -16,7 +16,7 @@
   justify-content: flex-start;
   gap: 32px;
   overflow-x: auto;
-  border-bottom: 1px solid #dcdce0;
+  border-bottom: 1px solid var(--border);
   scrollbar-width: none;
 }
 .tabs button {
@@ -52,23 +52,23 @@
   display: inline-flex;
   gap: 2px;
   padding: 3px;
-  background: #e9e9ed;
-  border-radius: 980px;
+  background: var(--bg);
+  border-radius: 2px;
 }
 .segmented button, .chip {
   min-height: 38px;
   padding: 0 16px;
   border: 1px solid transparent;
-  border-radius: 980px;
+  border-radius: 2px;
   background: transparent;
   color: var(--text);
   font-size: 13px;
   font-weight: 500;
   transition: background 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease);
 }
-.segmented button[aria-pressed='true'] { background: var(--white); border-color: #dcdce0; }
+.segmented button[aria-pressed='true'] { background: var(--white); border-color: var(--border); }
 .chip { min-height: 44px; background: var(--white); border-color: var(--border); }
-.chip:hover { border-color: #c7c7cc; }
+.chip:hover { border-color: #4a4a52; }
 .chip[aria-pressed='true'] { background: var(--green-light); border-color: var(--green); color: var(--green-dark); }
 
 .sortWrap { display: flex; align-items: center; gap: 12px; }
@@ -77,7 +77,7 @@
   min-height: 44px;
   padding: 0 12px;
   border: 1px solid var(--border);
-  border-radius: 980px;
+  border-radius: 2px;
   background: var(--white);
   color: var(--text);
   font-size: 13px;
@@ -88,7 +88,7 @@
   padding: 56px 20px;
   text-align: center;
   background: var(--white);
-  border-radius: 24px;
+  border-radius: 2px;
 }
 .empty h3 { font-size: 19px; }
 .empty p { color: var(--muted); }

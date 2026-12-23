@@ -20,7 +20,7 @@
 }
 
 .error {
-  color: #b3261e;
+  color: #ff8a80;
   font-weight: 600;
 }
 
@@ -71,7 +71,7 @@
   margin: 0 auto 14px;
   border-radius: 50%;
   background: var(--green);
-  color: #fff;
+  color: #0a0a0a;
   font-size: 28px;
   line-height: 56px;
   text-align: center;

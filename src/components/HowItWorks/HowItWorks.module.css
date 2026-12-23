@@ -4,7 +4,7 @@
 .steps li:last-child { padding-bottom: 0; }
 .steps li:not(:last-child)::after { content: ''; position: absolute; left: 27px; top: 56px; bottom: 0; width: 1px; background: var(--border); }
 .marker { display: grid; flex-shrink: 0; place-items: center; width: 56px; height: 56px; border: 1px solid var(--border); border-radius: 50%; background: var(--white); color: var(--green); }
-.number { display: block; font-size: 34px; font-weight: 600; line-height: 1; letter-spacing: -0.04em; color: #c4c4c9; font-variant-numeric: tabular-nums; }
+.number { display: block; font-size: 34px; font-weight: 600; line-height: 1; letter-spacing: -0.04em; color: #4a4a52; font-variant-numeric: tabular-nums; }
 .steps h3 { margin: 10px 0 6px; font-size: 19px; }
 .steps p { margin: 0; font-size: 15px; color: var(--muted); }
 .steps a { display: inline-flex; align-items: center; min-height: var(--control); font-size: 14px; }

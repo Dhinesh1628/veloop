@@ -1,6 +1,6 @@
 .trust { background: var(--bg); }
 .grid { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 48px; margin: 0; padding: 0; list-style: none; }
-.grid li { padding: 28px 0; border-top: 1px solid #d8d8dc; }
+.grid li { padding: 28px 0; border-top: 1px solid var(--border); }
 .grid svg { color: var(--green); }
 .grid h3 { margin: 14px 0 8px; font-size: 20px; }
 .grid p { max-width: 340px; margin: 0; font-size: 16px; color: var(--muted); }
