@@ -95,3 +95,7 @@
 .resetBtn:hover {
   background: #ebe8df;
 }
+
+@media (max-width: 767px) {
+  :global(body:has([data-sticky-cta])) .fab { bottom: 84px; }
+}

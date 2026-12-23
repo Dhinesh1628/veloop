@@ -45,3 +45,8 @@
 .action { min-width: 150px; }
 
 .description { margin: 0 0 10px; font-size: 14px; color: var(--muted); }
+
+.position span { margin-left: 8px; padding: 2px 8px; border-radius: 999px; }
+.active { background: var(--green-light); color: var(--green-dark); }
+.ended { background: var(--bg); color: var(--muted); }
+.upcoming { background: var(--yellow-light); color: #7c5800; }

@@ -26,9 +26,7 @@
   color: var(--text);
   text-decoration: none;
 }
-.mark { width: 26px; height: 26px; }
-.mark rect { fill: var(--green); }
-.mark path { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.mark { width: 32px; height: 32px; border-radius: 8px; }
 .logoLight { font-weight: 400; letter-spacing: -0.02em; color: var(--muted); }
 
 .links { display: flex; gap: 12px; }

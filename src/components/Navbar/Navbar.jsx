@@ -100,10 +100,7 @@ function Navbar() {
     <header className={styles.navbar} ref={headerRef}>
       <div className={`container ${styles.inner}`}>
         <Link to="/" className={styles.logo} onClick={() => window.scrollTo(0, 0)}>
-          <svg className={styles.mark} viewBox="0 0 28 28" aria-hidden="true">
-            <rect width="28" height="28" rx="8" />
-            <path d="M7.5 9.5 14 19l6.5-9.5" />
-          </svg>
+          <img className={styles.mark} src="/logo-mark.png" alt="" width="32" height="32" />
           <span>veloop</span>
           <span className={styles.logoLight}>Rewards</span>
         </Link>

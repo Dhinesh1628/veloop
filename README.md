@@ -100,11 +100,44 @@ Set `VITE_API_URL` to the backend address. Endpoints, request and response shape
 
 Checked at 320, 768, 1024, 1440 and 1920px. Statistics go to two columns and the banner line-up to a 2 x 2 grid on phones. Animations: loader, banner pointer depth, winner slider (pauses on hover), winner reveal, success tick. Reduced-motion settings are respected.
 
+## Architecture
+
+Browser (React) → REST API (Express) → MongoDB. The API decides fees, currency, balances, status and winners; the browser only displays them. Database models: `User` (with a demo wallet), `Giveaway` (prizes embedded), `Participation`, `EntryTransaction`, `Winner`, `PrizeClaim`, `FraudEvent`, `AuditLog`.
+
+## Participation, wallet and fraud protection
+
+A join checks login, status, prize, existing entry and risk, then deducts the fee, writes the transaction (with balance before and after) and the entry in one MongoDB transaction. A unique index allows one entry per member per giveaway, and an idempotency key makes retries safe.
+
+Risk scores are classed LOW (0–29), MEDIUM (30–59), HIGH (60–79) and CRITICAL (80–100). Only CRITICAL is blocked; MEDIUM and above is recorded as a fraud event. A shared IP alone does not block a member. Device identifiers are stored only as keyed hashes.
+
+## Environment variables
+
+| Where | Name | Purpose |
+| --- | --- | --- |
+| backend | `MONGO_URI` | MongoDB replica set or Atlas |
+| backend | `JWT_SECRET` | signs login tokens |
+| backend | `CLIENT_URL` | allowed frontend origins |
+| backend | `TRUST_PROXY` | `1` behind Render |
+| backend | `PORT`, `DNS_SERVERS` | optional |
+| frontend | `VITE_API_URL` | backend address; empty means sample data |
+
+## Deployment
+
+Frontend: Vercel (`vercel.json`). Backend: Render (`render.yaml`) with MongoDB Atlas, then set `VITE_API_URL` on Vercel and redeploy. `npm run seed` erases the database before filling it.
+
+## Known limitations
+
+- The login and wallet are stand-ins; the VELOOP ones are not connected
+- The backend is not deployed, so the live site runs on sample data
+- Fraud checks use device, IP and request timing only, not account age or history
+- No entry reversal screen, and no email notifications
+- The logo is a generated placeholder, not an official VELOOP asset
+
 ## Screenshots and live demo
 
 Live demo (sample data, no backend): https://veloop-chi.vercel.app/
 
-The screenshots are from the sample-data build. The backend is not deployed yet.
+Screenshots of join, insufficient balance and claim status come from a local run with the backend; the rest use sample data. The backend is not deployed yet.
 
 ### Desktop
 
@@ -150,6 +183,30 @@ The screenshots are from the sample-data build. The backend is not deployed yet.
 
 ![Non-winner](screenshots/non-winner.jpg)
 
+### Individual prize page
+
+![Individual prize page](screenshots/individual-page.jpg)
+
+### Prize page on a phone
+
+![Prize page on a phone](screenshots/mobile-individual-page.jpg)
+
+### Participation confirmation
+
+![Participation confirmation](screenshots/confirm-participation.jpg)
+
+### Successful participation
+
+![Successful participation](screenshots/participation-success.jpg)
+
+### Insufficient balance
+
+![Insufficient balance](screenshots/insufficient-balance.jpg)
+
+### Claim submitted
+
+![Claim submitted](screenshots/claim-submitted.jpg)
+
 ## Before launch
 
 - VELOOP to supply: company name, support contact, privacy retention, final terms and refund policy
@@ -181,4 +238,4 @@ The screenshots are from the sample-data build. The backend is not deployed yet.
 | 16 | Password login (scrypt hashes), same error for a wrong ID and a wrong password |
 | 17 | Block/unblock members from the admin dashboard; blocked members can't join or claim; actions are audit logged |
 | 18 | CSV export of prize claims for fulfilment (admin only, formula-safe), proxy fix so the fraud check sees real visitor IPs on Render, 24 API tests |
-| Final | Scheduling the next giveaway, empty state, card skeletons, archived status, previous-winners fix, screenshots, 39 API tests |
+| Final | Scheduling the next giveaway, empty state, card skeletons, archived status, previous-winners fix, screenshots, 41 API tests |

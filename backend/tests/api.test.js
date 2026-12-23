@@ -544,3 +544,25 @@ test('with no giveaway at all, the current endpoint answers with an empty result
   assert.equal(res.body.giveaway, null);
   assert.deepEqual(res.body.prizes, []);
 });
+
+test('a blocked burst is recorded as a CRITICAL fraud event', async () => {
+  const headers = { 'X-Device-Id': 'one-device' };
+  for (const id of ['VE53730', 'VE53843', 'VE53956']) {
+    const token = await loginAs(id);
+    await call('POST', '/giveaways/GW-2026-12/join', { token, headers, body: { prizeId: 'PRIZE-001' } });
+  }
+  const event = await mongoose.model('FraudEvent').findOne({ action: 'BLOCKED' });
+  assert.equal(event.riskLevel, 'CRITICAL');
+  assert.ok(event.riskScore >= 80);
+});
+
+test('a Token prize takes Tokens only', async () => {
+  await User.updateOne({ userId: 'VE10025' }, { 'balances.TOKEN': 2500 });
+  const token = await loginAs('VE10025');
+  const res = await call('POST', '/giveaways/GW-2026-12/join', { token, body: { prizeId: 'PRIZE-006' } });
+  assert.equal(res.status, 201);
+  assert.equal(res.body.currency, 'TOKEN');
+  assert.equal(await balance('VE10025', 'TOKEN'), 500);
+  assert.equal(await balance('VE10025', 'VE'), 850);
+  assert.equal(await balance('VE10025', 'SVE'), 1200);
+});

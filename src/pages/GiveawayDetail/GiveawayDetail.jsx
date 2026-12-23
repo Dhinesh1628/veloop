@@ -48,6 +48,15 @@ function GiveawayDetail() {
         <ArrowLeft size={16} /> Giveaway Home
       </Link>
 
+      {status === 'active' && !(user && joined.length > 0) && (
+        <div className={styles.stickyCta} data-sticky-cta>
+          <span>Entry fee <strong>{fee}</strong></span>
+          <button type="button" className="btn btn-green" onClick={() => document.getElementById('join').scrollIntoView({ block: 'center' })}>
+            Review and join
+          </button>
+        </div>
+      )}
+
       <div className="row g-4 mt-1">
         <div className="col-md-6">
           <div className={styles.imageBox}>
@@ -80,7 +89,9 @@ function GiveawayDetail() {
             </tbody>
           </table>
 
-          <JoinBox key={prize.id} prize={prize} />
+          <div id="join">
+            <JoinBox key={prize.id} prize={prize} />
+          </div>
         </div>
       </div>
 

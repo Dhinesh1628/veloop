@@ -20,7 +20,10 @@ function PrizeCard({ prize }) {
       </Link>
 
       <div className={styles.body}>
-        <p className={styles.position}>{prize.position}</p>
+        <p className={styles.position}>
+          {prize.position}
+          <span className={styles[status]}>{status === 'active' ? 'Live' : status === 'ended' ? 'Ended' : 'Upcoming'}</span>
+        </p>
         <h3 className={styles.name}><Link to={href}>{prize.name}</Link></h3>
         <p className={styles.description}>{prize.description}</p>
         <p className={styles.meta}>

@@ -52,6 +52,6 @@ export async function evaluateJoinRisk({ userId, giveawayId, ip, deviceId }) {
   }
 
   riskScore = Math.min(100, riskScore);
-  const riskLevel = riskScore >= 80 ? 'HIGH' : riskScore >= 45 ? 'MEDIUM' : 'LOW';
+  const riskLevel = riskScore >= 80 ? 'CRITICAL' : riskScore >= 60 ? 'HIGH' : riskScore >= 30 ? 'MEDIUM' : 'LOW';
   return { riskScore, riskLevel, blocked: riskScore >= 80 };
 }

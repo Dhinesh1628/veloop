@@ -302,7 +302,7 @@ function Admin() {
                       <td>{log.result || '-'}</td>
                       <td>
                         {log.riskLevel ? (
-                          <span className={log.riskLevel === 'HIGH' ? styles.riskHigh : styles.riskLow}>
+                          <span className={['HIGH', 'CRITICAL'].includes(log.riskLevel) ? styles.riskHigh : styles.riskLow}>
                             {log.riskLevel} ({log.riskScore})
                           </span>
                         ) : (

@@ -148,3 +148,24 @@
 .info summary { min-height: 32px; font-size: 19px; font-weight: 600; cursor: pointer; }
 .info p, .info ul { margin: 12px 0 0; text-align: left; }
 @media (max-width: 575px) { .terms div { grid-template-columns: 1fr; gap: 2px; } }
+
+/* phones: keep the fee and the way to join within reach */
+.stickyCta { display: none; }
+@media (max-width: 767px) {
+  .stickyCta {
+    display: flex;
+    position: fixed;
+    z-index: 20;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    background: var(--white);
+    border-top: 1px solid var(--border);
+    font-size: 14px;
+  }
+  :global(body:has([data-sticky-cta]) footer) { padding-bottom: 96px; }
+}

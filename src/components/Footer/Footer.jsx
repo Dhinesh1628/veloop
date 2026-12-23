@@ -15,7 +15,9 @@ function Footer() {
     <footer className={styles.footer}>
       <div className="container">
         <div className={styles.top}>
-          <span className={styles.logo}>VELOOP Rewards</span>
+          <span className={styles.logo}>
+            <img src="/logo-mark.png" alt="" width="28" height="28" loading="lazy" /> VELOOP Rewards
+          </span>
           <div className={styles.links}>
             {LINKS.map(([to, label]) => (
               <Link key={to} to={to}>{label}</Link>
