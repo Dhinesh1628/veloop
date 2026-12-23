@@ -29,7 +29,9 @@ export async function seed({ ended = false } = {}) {
   const passwordHash = hashPassword(DEMO_PASSWORD);
   const demo = await User.create({ passwordHash, userId: 'VE10025', name: 'Demo User', balances: { VE: 850, SVE: 1200, TOKEN: 1500 } });
   await User.create({ passwordHash, userId: 'VE20001', name: 'Low Balance User', balances: { VE: 120, SVE: 80, TOKEN: 300 } });
-  await User.create({ passwordHash, userId: 'VE90001', name: 'Admin User', role: 'admin', balances: { VE: 1000, SVE: 1000, TOKEN: 2000 } });
+  // a deployed database should not keep the public demo password for the admin
+  const adminHash = process.env.ADMIN_PASSWORD ? hashPassword(process.env.ADMIN_PASSWORD) : passwordHash;
+  await User.create({ passwordHash: adminHash, userId: 'VE90001', name: 'Admin User', role: 'admin', balances: { VE: 1000, SVE: 1000, TOKEN: 2000 } });
 
   // other participants so there is someone to pick winners from
   const others = await User.insertMany(
