@@ -86,8 +86,10 @@ function Giveaway() {
 
       <section id="prizes" className={`section ${styles.prizesSection}`}>
         <div className="container">
-          <h2 className="section-heading">Explore all prizes.</h2>
-          <p className="section-text">Each prize has its own draw, entry fee and number of winners.</p>
+          <div className={styles.head}>
+            <h2 className="section-heading">Explore all prizes.</h2>
+            <p className="section-text">Each prize has its own draw, entry fee and number of winners.</p>
+          </div>
 
           <div className={styles.tabs} role="group" aria-label="Filter prizes by category">
             {categories.map((c) => (
@@ -143,11 +145,9 @@ function Giveaway() {
               </button>
             </div>
           ) : (
-            <div className="row g-4">
+            <div className={styles.grid}>
               {visiblePrizes.map((prize) => (
-                <div key={prize.id} className="col-12 col-md-6 col-lg-4">
-                  <PrizeCard prize={prize} />
-                </div>
+                <PrizeCard key={prize.id} prize={prize} />
               ))}
             </div>
           )}
@@ -159,11 +159,13 @@ function Giveaway() {
       <Trust />
       <Rules />
       <Faq faqs={faqs} />
-      <section className="section text-center">
-        <div className="container">
-          <h2 className="section-heading">Ready to take part?</h2>
-          <p className="section-text">Pick a reward, check its entry fee, and join before the countdown ends.</p>
-          <a href="#prizes" className="btn btn-green">Explore rewards</a>
+      <section className={styles.closing}>
+        <div className={`container ${styles.closingInner}`}>
+          <div>
+            <h2>Ready to take part?</h2>
+            <p>Pick a reward, check its entry fee, and join before the countdown ends.</p>
+          </div>
+          <a href="#prizes" className="btn btn-green">Explore Prizes</a>
         </div>
       </section>
     </main>

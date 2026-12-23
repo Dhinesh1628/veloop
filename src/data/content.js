@@ -21,9 +21,9 @@ export const detailSteps = [
 
 export const trustPoints = [
   { title: 'Clear rules', text: 'Entry fee, winner count and dates are shown before you pay anything.' },
-  { title: 'Private by default', text: 'Winner IDs are masked. Claim details are never shown publicly.' },
-  { title: 'One entry each', text: 'One entry per account in each giveaway. You are never charged twice.' },
-  { title: 'How draws work', text: 'After closing, the server picks winners at random from recorded entries. Blocked accounts are left out.' },
+  { title: 'Privacy by default', text: 'Winner IDs are masked. Claim details are never shown publicly.' },
+  { title: 'One entry per account', text: 'One entry per account in each giveaway. You are never charged twice.' },
+  { title: 'Transparent winner selection', text: 'After closing, the server picks winners at random from recorded entries. Blocked accounts are left out.' },
 ];
 
 export function termsFor(prize, giveaway, fee) {

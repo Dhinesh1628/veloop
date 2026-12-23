@@ -178,7 +178,7 @@
 }
 /* only when the whole panel fits on screen, so the join button is never cut off */
 @media (min-width: 992px) and (min-height: 860px) {
-  .panel { position: sticky; top: 76px; }
+  .panel { position: sticky; top: 80px; }
   .panel .details { margin: 16px 0; }
   .panel .details td { padding: 9px 0; }
 }

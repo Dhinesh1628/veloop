@@ -12,32 +12,33 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  height: 52px;
+  height: 64px;
 }
 
 .logo {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-height: var(--control);
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 600;
   letter-spacing: -0.035em;
   color: var(--text);
   text-decoration: none;
 }
-.mark { width: 32px; height: 32px; border-radius: 8px; }
+.mark { width: 36px; height: 36px; border-radius: 10px; }
 .logoLight { font-weight: 400; letter-spacing: -0.02em; color: var(--muted); }
 
-.links { display: flex; gap: 12px; }
+.links { display: flex; gap: 8px; }
 .links a {
   position: relative;
   display: flex;
   align-items: center;
-  height: 52px;
+  height: 64px;
   padding: 0 14px;
   color: var(--text);
-  font-size: 12px;
+  font-size: 14px;
+  font-weight: 500;
   text-decoration: none;
   opacity: 0.72;
   transition: opacity 0.18s var(--ease);
@@ -64,7 +65,7 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  height: 36px;
+  height: 40px;
   border: 1px solid transparent;
   border-radius: 980px;
   background: transparent;
@@ -72,7 +73,7 @@
   transition: background 0.18s var(--ease), border-color 0.18s var(--ease);
 }
 .wallet:hover, .profile:hover, .menuBtn:hover { background: rgba(0, 0, 0, 0.05); }
-.wallet { padding: 0 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.wallet { border-color: var(--border) !important; background: var(--white); padding: 0 14px; font-size: 14px; font-variant-numeric: tabular-nums; }
 .wallet svg { color: var(--green); }
 .amount { font-weight: 600; animation: bump 0.4s var(--ease-out); }
 .unit { color: var(--muted); font-size: 12px; }
@@ -94,8 +95,8 @@
   top: calc(100% + 10px);
   right: 0;
   z-index: 120;
-  width: 240px;
-  padding: 8px;
+  width: 264px;
+  padding: 10px;
   background: var(--white);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -160,7 +161,7 @@
   .links {
     display: none;
     position: absolute;
-    top: 52px;
+    top: 64px;
     left: 0;
     right: 0;
     flex-direction: column;
@@ -174,5 +175,5 @@
   .links a::after { display: none; }
   /* Menus span the screen so they never run off its edge. */
   .menuWrap { position: static; }
-  .menu { top: 56px; left: 12px; right: 12px; width: auto; }
+  .menu { top: 68px; left: 12px; right: 12px; width: auto; }
 }

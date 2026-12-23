@@ -1,8 +1,19 @@
-.prizesSection { background: var(--bg); }
+.head .section-heading, .head .section-text { text-align: left; margin-left: 0; }
+.head .section-text { margin-bottom: 24px; }
+
+.grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 375px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 768px) { .grid { gap: 24px; } }
+@media (min-width: 992px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+.closing { padding: 56px 0; background: #0b0b0c; color: #f5f5f7; }
+.closingInner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
+.closing h2 { margin: 0 0 6px; color: inherit; font-size: clamp(26px, 3vw, 36px); }
+.closing p { margin: 0; color: #a1a1a6; }
 
 .tabs {
   display: flex;
-  justify-content: safe center;
+  justify-content: flex-start;
   gap: 32px;
   overflow-x: auto;
   border-bottom: 1px solid #dcdce0;
@@ -30,10 +41,10 @@
 .controls {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px 24px;
-  margin: 20px 0 36px;
+  margin: 20px 0 28px;
 }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; }
 

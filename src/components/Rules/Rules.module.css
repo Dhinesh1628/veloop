@@ -1,11 +1,11 @@
-.rules { background: var(--bg); }
-.list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 12px;
-  margin: 0 0 24px;
-}
-.list div { padding: 28px; border-radius: 24px; background: var(--white); }
-.list dt { margin-bottom: 8px; font-size: 19px; font-weight: 600; letter-spacing: -0.015em; }
-.list dd { margin: 0; font-size: 15px; color: var(--muted); }
-.link { display: flex; align-items: center; justify-content: center; min-height: var(--control); font-size: 17px; }
+.list { border-top: 1px solid var(--border); }
+.list details { border-bottom: 1px solid var(--border); }
+.list summary { position: relative; display: flex; align-items: center; min-height: 72px; padding: 12px 40px 12px 0; font-size: 19px; font-weight: 600; letter-spacing: -0.012em; list-style: none; cursor: pointer; }
+.list summary::-webkit-details-marker { display: none; }
+.list summary::after { content: '+'; position: absolute; right: 4px; font-size: 26px; font-weight: 300; color: var(--muted); transition: transform 0.25s var(--ease-out); }
+.list details[open] summary::after { transform: rotate(45deg); }
+.list dl { margin: 0; padding-bottom: 8px; }
+.list dl div { margin-bottom: 16px; }
+.list dt { font-size: 14px; font-weight: 600; }
+.list dd { max-width: 620px; margin: 0; font-size: 16px; color: var(--muted); }
+.link { display: inline-flex; align-items: center; min-height: var(--control); margin-top: 16px; font-size: 15px; }

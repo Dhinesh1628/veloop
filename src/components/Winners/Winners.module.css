@@ -114,3 +114,5 @@
 .reveal > :nth-child(3) { animation-delay: 0.24s; }
 .reveal > :nth-child(n + 4) { animation-delay: 0.36s; }
 @keyframes reveal { from { opacity: 0; transform: translateY(16px); } }
+
+.toolbar { margin-top: 24px; }

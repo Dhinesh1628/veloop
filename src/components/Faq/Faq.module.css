@@ -1,12 +1,13 @@
-.wrap { max-width: 820px; }
-.item { border-bottom: 1px solid var(--border); }
+.faq { background: var(--bg); }
+.list { border-top: 1px solid #d8d8dc; }
+.item { border-bottom: 1px solid #d8d8dc; }
 .question {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   width: 100%;
-  min-height: 64px;
+  min-height: 72px;
   padding: 12px 0;
   border: 0;
   background: none;
@@ -17,7 +18,7 @@
   text-align: left;
 }
 .question svg { flex-shrink: 0; transition: transform 0.3s var(--ease-out); }
-.question[aria-expanded='true'] svg { transform: rotate(180deg); }
+.question[aria-expanded='true'] svg { transform: rotate(45deg); }
 /* Animates to the answer's natural height; hidden answers are also removed from the reading order. */
 .panel {
   display: grid;
@@ -27,4 +28,4 @@
 }
 .question[aria-expanded='true'] + .panel { grid-template-rows: 1fr; visibility: visible; }
 .panel > div { overflow: hidden; }
-.answer { margin: 0; padding-bottom: 20px; color: var(--muted); font-size: 15px; }
+.answer { margin: 0; padding-bottom: 20px; color: var(--muted); font-size: 16px; max-width: 620px; }

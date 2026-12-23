@@ -13,7 +13,7 @@ export function CardAction({ prize }) {
   const hasJoined = Boolean(user && joined.includes(prize.id));
   const entered = Boolean(user && joined.length > 0);
   const label =
-    status === 'ended' ? 'View results' : status === 'upcoming' ? 'Preview' : hasJoined ? "You're in ✓" : entered ? 'View prize' : 'Join Now';
+    status === 'ended' ? 'View results' : status === 'upcoming' ? 'View Giveaway' : hasJoined ? "You're in ✓" : entered ? 'View Giveaway' : 'Join Giveaway';
   return (
     <Link
       to={`/giveaway/${prize.slug}`}
