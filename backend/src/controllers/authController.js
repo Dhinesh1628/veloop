@@ -58,3 +58,23 @@ export async function login(req, res) {
 
   res.json({ token: sign(user) });
 }
+
+// demo accounts whose password is published: one visitor must not lock the others out
+const SHARED_DEMO = ['VE10025', 'VE20001'];
+
+// POST /api/me/password   body: { current, next }
+export async function changePassword(req, res) {
+  const { current, next } = req.body || {};
+  if (SHARED_DEMO.includes(req.user.userId)) throw new ApiError(403, 'DEMO_ACCOUNT');
+  if (typeof next !== 'string' || next.length < 8 || next.length > 200 || !/[A-Za-z]/.test(next) || !/\d/.test(next)) {
+    throw new ApiError(422, 'WEAK_PASSWORD');
+  }
+  const user = await User.findById(req.user._id).select('+passwordHash');
+  if (typeof current !== 'string' || current.length > 200 || !checkPassword(current, user.passwordHash)) {
+    throw new ApiError(400, 'WRONG_PASSWORD'); // not 401, which would sign the person out
+  }
+  user.passwordHash = hashPassword(next);
+  user.passwordChangedAt = new Date();
+  await user.save();
+  res.json({ token: sign(user) });
+}

@@ -23,3 +23,20 @@
 .caption span { font-size: 12px; font-weight: 600; color: var(--green-bright); }
 .caption h2 { margin: 2px 0; color: #f5f5f7; font-size: 20px; }
 .caption p { margin: 0; font-size: 13px; color: #a1a1a6; }
+
+/* bold "poster" style: heavy capitals, one lime accent, square buttons and an angled prize panel */
+.hero { --accent: #c8f135; background: #0a0a0a; }
+.eyebrow { text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; font-weight: 700; }
+.pill { border: 0; border-radius: 2px; background: var(--accent); color: #0a0a0a; }
+.live::before { background: #0a0a0a; }
+.title { font-size: clamp(38px, 5.4vw, 74px); font-weight: 900; line-height: 0.98; text-transform: uppercase; letter-spacing: -0.02em; }
+.title span { display: block; color: var(--accent); }
+.entries, .caption span { color: var(--accent); }
+.hero :global(.btn-green) { border-color: var(--accent); border-radius: 2px !important; background: var(--accent); color: #0a0a0a; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
+.hero :global(.btn-green:hover), .hero :global(.btn-green:focus-visible) { border-color: #dcff5c; background: #dcff5c; color: #0a0a0a; }
+.secondary { border-radius: 2px; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; }
+.feature { border-radius: 2px; }
+@media (min-width: 768px) {
+  .feature { clip-path: polygon(9% 0, 100% 0, 100% 100%, 0 100%); }
+  .caption { padding-left: 48px; }
+}

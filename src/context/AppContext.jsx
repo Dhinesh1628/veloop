@@ -212,6 +212,9 @@ function useApiState() {
 
   useEffect(() => {
     if (api.getToken()) refreshMe().finally(() => setAuthReady(true));
+    const signedOut = () => setMe(null);
+    window.addEventListener('veloop-signed-out', signedOut);
+    return () => window.removeEventListener('veloop-signed-out', signedOut);
   }, []);
 
   const claim = me?.claim;

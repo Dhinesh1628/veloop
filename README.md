@@ -254,4 +254,4 @@ The screenshots were taken before the deployment and the separate portals, some 
 | 17 | Block/unblock members from the admin dashboard; blocked members can't join or claim; actions are audit logged |
 | 18 | CSV export of prize claims for fulfilment (admin only, formula-safe), proxy fix so the fraud check sees real visitor IPs on Render, 24 API tests |
 | Final | Scheduling the next giveaway, empty state, card skeletons, archived status, previous-winners fix, screenshots, 43 API tests |
-| Portals | Separate customer and admin portals, draft and publish, winner verification, claim review, fraud review, 52 API tests |
+| Portals | Separate customer and admin portals, draft and publish, winner verification, claim review, fraud review, 54 API tests |

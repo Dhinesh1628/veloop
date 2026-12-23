@@ -189,3 +189,22 @@ test('participant details leave out contact and password data', async () => {
   assert.equal((await call('GET', '/admin/participants?search=VE300&status=entered', { token })).status, 200);
   assert.equal((await call('GET', '/admin/fraud', { token })).status, 200);
 });
+
+test('changing a password needs the old one and signs out earlier sessions', async () => {
+  const user = await User.findOne({ userId: 'VE30000' });
+  const old = jwt.sign({ sub: user.id, iat: Math.floor(Date.now() / 1000) - 60 }, process.env.JWT_SECRET);
+  const change = (body) => call('POST', '/me/password', { token: old, body });
+  assert.equal((await change({ current: 'wrong-one1', next: 'brandNew123' })).body.code, 'WRONG_PASSWORD');
+  assert.equal((await change({ current: DEMO_PASSWORD, next: 'short' })).body.code, 'WEAK_PASSWORD');
+  const done = await change({ current: DEMO_PASSWORD, next: 'brandNew123' });
+  assert.equal(done.status, 200);
+  assert.equal((await call('GET', '/me', { token: old })).status, 401);
+  assert.equal((await call('GET', '/me', { token: done.body.token })).status, 200);
+  assert.equal((await call('POST', '/auth/login', { body: { userId: 'VE30000', password: 'brandNew123' } })).status, 200);
+});
+
+test('the shared demo accounts keep their password', async () => {
+  const token = await loginAs('VE10025');
+  const res = await call('POST', '/me/password', { token, body: { current: DEMO_PASSWORD, next: 'brandNew123' } });
+  assert.equal(res.body.code, 'DEMO_ACCOUNT');
+});

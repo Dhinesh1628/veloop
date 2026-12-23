@@ -17,6 +17,11 @@ import { Wallet, Profile, MyParticipations } from './pages/Account/Account';
 import { PrizesPage, WinnersPage } from './pages/Account/Browse';
 import { useApiMode } from './services/api';
 
+const TITLES = {
+  '/prizes': 'Prizes', '/winners': 'Winners', '/wallet': 'Wallet', '/profile': 'Profile', '/my-participations': 'My participations',
+  '/login': 'Log in', '/earn': 'Ways to earn', '/terms': 'Terms', '/privacy': 'Privacy', '/support': 'Support',
+};
+
 // only admins need this, so visitors don't download it
 const AdminApp = lazy(() => import('./admin/AdminApp'));
 
@@ -35,6 +40,14 @@ function App() {
       window.scrollTo(0, 0);
     }
   }, [pathname, hash, Boolean(giveaway)]);
+
+  // each tab and bookmark gets its own name; the admin portal sets its own
+  useEffect(() => {
+    if (pathname.startsWith('/admin')) return;
+    const slug = pathname.match(/^\/(?:giveaway|prizes)\/([^/]+)/)?.[1];
+    const name = TITLES[pathname] || prizes?.find((p) => p.slug === slug)?.name || 'Giveaways';
+    document.title = `${name} | VELOOP Rewards`;
+  }, [pathname, prizes]);
 
   // the admin portal has its own layout: no customer navigation, footer or demo bar
   if (pathname === '/admin/login') return <Login key="admin" admin />;

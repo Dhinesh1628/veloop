@@ -1,3 +1,4 @@
+import PasswordForm from '../../components/PasswordForm/PasswordForm';
 import { Loaded, Notice, PageHead, Panel, useAction, useAdmin } from '../ui';
 import styles from '../Admin.module.css';
 
@@ -23,6 +24,9 @@ function Settings() {
           </Panel>
         )}
       </Loaded>
+      <Panel title="Your password">
+        <PasswordForm inputClass="form-control" buttonClass={styles.primary} formClass={styles.password} />
+      </Panel>
       <Panel title="Fixed platform rules">
         <dl className={styles.details}>
           <dt>Entries</dt><dd>One per customer per giveaway</dd>

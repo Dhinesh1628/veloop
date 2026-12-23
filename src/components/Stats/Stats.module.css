@@ -9,3 +9,11 @@
   .grid div { padding: 0 16px; }
   .grid div:nth-child(odd) { padding-left: 0; border-left: 0; }
 }
+
+/* lime band under the hero */
+.band { background: #c8f135; color: #0a0a0a; }
+.band .grid { padding: 24px 0; text-align: center; }
+.band .grid div, .band .grid div:first-child { padding: 4px 12px; border-left: 0; }
+.band .grid dd { font-weight: 900; }
+.band .grid dt { color: #0a0a0a; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+.band .note { color: #0a0a0a; text-align: center; padding-bottom: 14px; }

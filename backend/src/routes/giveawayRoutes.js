@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { getCurrent, getPrevious, getWinners, getMe, getMyHistory, getGiveaway, getMyStatus, getMyClaim, listPublic, updateMe } from '../controllers/giveawayController.js';
 import { joinGiveaway } from '../controllers/joinController.js';
 import { submitClaim } from '../controllers/claimController.js';
-import { login, register } from '../controllers/authController.js';
+import { login, register, changePassword } from '../controllers/authController.js';
 import {
   getAdminOverview,
   updateClaimStatus,
@@ -22,6 +22,7 @@ const router = Router();
 router.post('/auth/register', registerLimiter, register);
 router.post('/auth/login', loginLimiter, login);
 router.get('/me', requireAuth, requireNotBlocked, readLimiter, getMe);
+router.post('/me/password', requireAuth, requireNotBlocked, loginLimiter, changePassword);
 router.patch('/me', requireAuth, requireNotBlocked, actionLimiter, updateMe);
 router.get('/me/history', requireAuth, requireNotBlocked, readLimiter, getMyHistory);
 

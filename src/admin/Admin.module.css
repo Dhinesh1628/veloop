@@ -74,3 +74,4 @@
 .details dd { margin: 0; overflow-wrap: anywhere; }
 .center { display: grid; place-items: center; min-height: 100vh; padding: 20px; background: #f6f7f8; }
 .center .panel { max-width: 420px; }
+.password { display: grid; gap: 10px; max-width: 360px; font-size: 13px; }

@@ -43,6 +43,9 @@ const errorMessages = {
   NOTHING_TO_PUBLISH: 'There are no winners waiting to be published.',
   CLAIM_CLOSED: 'This claim is already closed.',
   USER_NOT_FOUND: 'That member was not found.',
+  WRONG_PASSWORD: 'Your current password is wrong.',
+  WEAK_PASSWORD: 'Use a new password of at least 8 characters with a letter and a number.',
+  DEMO_ACCOUNT: 'Shared demo accounts keep their password. Create your own account to change one.',
   NETWORK_ERROR: "Couldn't reach the server. Check your connection and try again.",
 };
 
@@ -76,6 +79,11 @@ async function request(path, options = {}) {
   }
 
   const data = await res.json().catch(() => ({}));
+  // an expired or revoked session: forget it, so the pages stop looking signed in
+  if (res.status === 401 && getToken() && !path.startsWith('/api/auth/')) {
+    setToken(null);
+    window.dispatchEvent(new Event('veloop-signed-out'));
+  }
   if (!res.ok) throw { code: data.code || 'UNKNOWN', status: res.status, details: data.details };
   return data;
 }
@@ -164,6 +172,12 @@ export function getPublicGiveaways() {
 
 export function updateMe(name) {
   return request('/api/me', { method: 'PATCH', body: JSON.stringify({ name }) });
+}
+
+export async function changePassword(current, next) {
+  const { token } = await request('/api/me/password', { method: 'POST', body: JSON.stringify({ current, next }) });
+  // keep this device signed in, the same way it was before
+  setToken(token, Boolean(localStorage.getItem('veloop-token')));
 }
 
 export async function downloadClaimsCsv() {

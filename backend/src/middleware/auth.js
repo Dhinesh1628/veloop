@@ -7,7 +7,10 @@ async function readUser(req) {
   if (!header.startsWith('Bearer ')) return null;
   try {
     const payload = jwt.verify(header.slice(7), process.env.JWT_SECRET, { algorithms: ['HS256'] });
-    return await User.findById(payload.sub);
+    const user = await User.findById(payload.sub);
+    // changing the password signs out every earlier session
+    if (user?.passwordChangedAt && payload.iat < Math.floor(user.passwordChangedAt.getTime() / 1000)) return null;
+    return user;
   } catch {
     return null;
   }

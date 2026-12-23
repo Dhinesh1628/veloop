@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Check } from 'lucide-react';
 import Countdown from '../../components/Countdown/Countdown';
 import JoinBox from '../../components/JoinBox/JoinBox';
+import ShareButton from '../../components/ShareButton/ShareButton';
 import { useData } from '../../context/DataContext';
 import { useApp } from '../../context/AppContext';
 import { useApiMode } from '../../services/api';
@@ -36,9 +37,11 @@ function GiveawayDetail() {
   const fee = formatFee(prize.entryFee, prize.currency);
   // in API mode the server count already includes this user
   const entries = prize.participants + (!useApiMode && user && joined.includes(prize.id) ? 1 : 0);
+  const odds = entries < prize.winnerCount ? 'Fewer entries than winners so far' : `About 1 in ${formatNumber(Math.ceil(entries / prize.winnerCount))}, changes as people join`;
   const facts = [
     ['Winners', prize.winnerCount],
     ['Entries so far', formatNumber(entries)],
+    ...(status === 'active' ? [['Chance per entry', odds]] : []),
     ['Prize type', prizeTypeLabels[prize.type] || 'Giveaway prize'],
   ];
 
@@ -70,6 +73,7 @@ function GiveawayDetail() {
           <p className={styles.giveawayName}>Exclusive giveaway · {STATUS_LABEL[status]}</p>
           <h1 className={styles.title}>Win {prize.name}</h1>
           <p className={styles.description}>{prize.description}</p>
+          <ShareButton title={`Win ${prize.name} | VELOOP Rewards`} />
 
           {status !== 'ended' && (
             <>

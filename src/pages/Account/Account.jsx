@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { useData } from '../../context/DataContext';
-import { getErrorMessage } from '../../services/api';
+import PasswordForm from '../../components/PasswordForm/PasswordForm';
+import { getErrorMessage, useApiMode } from '../../services/api';
 import { formatFee, formatNumber, maskUserId } from '../../utils/helpers';
 import styles from './Account.module.css';
 
@@ -125,6 +126,12 @@ export function Profile() {
             <button type="submit" className="btn btn-green" disabled={name === null}>Save</button>
           </form>
           {message && <p role="status">{message}</p>}
+          {useApiMode && (
+            <>
+              <h2>Password</h2>
+              <PasswordForm formClass={styles.form} />
+            </>
+          )}
           <ul className={styles.links}>
             <li><Link to="/wallet">Wallet</Link></li>
             <li><Link to="/my-participations">My participations</Link></li>

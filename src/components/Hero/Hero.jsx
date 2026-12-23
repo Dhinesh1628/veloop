@@ -19,6 +19,8 @@ function Hero({ giveaway, prizes }) {
   const { status, nextStart, setStatus, user, joined } = useApp();
   const { reload } = useData();
   const [title, text] = copy[status];
+  const words = title.split(' ');
+  const accent = words.splice(-2).join(' '); // the last two words get the accent colour
   const featured = prizes[0];
   const href = `/giveaway/${featured.slug}`;
 
@@ -30,7 +32,7 @@ function Hero({ giveaway, prizes }) {
             <span className={`${styles.pill} ${status === 'active' ? styles.live : ''}`}>{STATUS[status]}</span>
             Exclusive giveaway · {giveaway.title}
           </p>
-          <h1 className={styles.title}>{title}</h1>
+          <h1 className={styles.title}>{words.join(' ')} <span>{accent}</span></h1>
           <p className={styles.text}>{text}</p>
 
           <div className={styles.actions}>

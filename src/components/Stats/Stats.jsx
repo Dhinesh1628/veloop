@@ -17,13 +17,15 @@ function Stats({ prizes }) {
     : [['Total giveaways', stats.totalGiveaways], ['Total participants', `${formatNumber(stats.totalParticipants)}+`], ['Prizes won', `${formatNumber(stats.prizesWon)}+`], ends];
 
   return (
-    <section className="container" aria-label="Giveaway statistics">
+    <section className={styles.band} aria-label="Giveaway statistics">
+      <div className="container">
       <dl className={styles.grid}>
         {items.map(([label, value]) => (
           <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
         ))}
       </dl>
       {!useApiMode && <p className={styles.note}>Sample figures for development, not real VELOOP statistics.</p>}
+      </div>
     </section>
   );
 }

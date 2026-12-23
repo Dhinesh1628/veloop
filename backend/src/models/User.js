@@ -10,6 +10,7 @@ const userSchema = new mongoose.Schema(
     role: { type: String, enum: ['user', 'admin'], default: 'user' },
     blocked: { type: Boolean, default: false },
     passwordHash: { type: String, select: false },
+    passwordChangedAt: Date, // sessions issued before this stop working
     balances: {
       VE: { type: Number, default: 0, min: 0 },
       SVE: { type: Number, default: 0, min: 0 },
