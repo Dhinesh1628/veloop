@@ -9,8 +9,8 @@ import styles from './Login.module.css';
 const DEMO_ACCOUNTS = [
   { id: 'VE10025', label: 'Member' },
   { id: 'VE20001', label: 'Low balance' },
-  { id: 'VE90001', label: 'Admin' },
 ];
+const ADMIN_ACCOUNTS = [{ id: 'VE90001', label: 'Admin' }];
 
 const EMPTY = { identifier: '', name: '', email: '', phone: '', password: '', confirm: '' };
 
@@ -29,11 +29,12 @@ function validate(form, signup, accepted) {
   return errors;
 }
 
-function Login() {
-  const { user, login, register } = useApp();
+// Members and admins sign in on separate pages; each page refuses the other kind of account.
+function Login({ admin = false }) {
+  const { user, login, register, logout } = useApp();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const signup = params.get('signup') === '1';
+  const signup = !admin && params.get('signup') === '1';
   const next = params.get('next');
   // only ever return to a page on this site
   const target = next && /^\/(?!\/)/.test(next) ? next : null;
@@ -47,7 +48,7 @@ function Login() {
   const [loading, setLoading] = useState(false);
 
   // already signed in: nothing to do here
-  if (user && !loading) return <Navigate to={target || (user.role === 'admin' ? '/admin' : '/')} replace />;
+  if (user && !loading) return <Navigate to={user.role === 'admin' ? '/admin' : admin ? '/admin' : target || '/'} replace />;
 
   const set = (field) => (e) => {
     setForm({ ...form, [field]: e.target.value });
@@ -77,7 +78,13 @@ function Login() {
       const authed = signup
         ? await register({ name: form.name, email: form.email, phone: form.phone, password: form.password, acceptTerms: accepted })
         : await login(form.identifier, form.password, remember);
-      navigate(target || (authed?.role === 'admin' ? '/admin' : '/'), { replace: true });
+      if (!signup && (authed?.role === 'admin') !== admin) {
+        await logout();
+        setError(admin ? 'This is not an admin account. Use the member log in.' : 'This is an admin account. Use the admin sign-in page.');
+        setLoading(false);
+        return;
+      }
+      navigate(admin ? (target?.startsWith('/admin') ? target : '/admin') : target || '/', { replace: true });
     } catch (err) {
       setError(getErrorMessage(err));
       setLoading(false);
@@ -110,17 +117,19 @@ function Login() {
 
         <div className={styles.card}>
           <div className={styles.badge}>
-            <ShieldCheck size={16} /> VELOOP Rewards Account
+            <ShieldCheck size={16} /> {admin ? 'VELOOP Rewards Staff' : 'VELOOP Rewards Account'}
           </div>
-          <h1 className={styles.title}>{signup ? 'Create your account' : 'Welcome back'}</h1>
+          <h1 className={styles.title}>{admin ? 'Admin sign in' : signup ? 'Create your account' : 'Welcome back'}</h1>
           <p className={styles.subtitle}>
-            {signup ? 'Join VELOOP Rewards to enter giveaways.' : 'Log in with your member ID or email.'}
+            {admin ? 'For staff who manage giveaways, claims and members.' : signup ? 'Join VELOOP Rewards to enter giveaways.' : 'Log in with your member ID or email.'}
           </p>
 
-          <div className={styles.modes} role="group" aria-label="Log in or create an account">
-            <button type="button" aria-pressed={!signup} onClick={() => switchMode(false)}>Log in</button>
-            <button type="button" aria-pressed={signup} onClick={() => switchMode(true)}>Create account</button>
-          </div>
+          {!admin && (
+            <div className={styles.modes} role="group" aria-label="Log in or create an account">
+              <button type="button" aria-pressed={!signup} onClick={() => switchMode(false)}>Log in</button>
+              <button type="button" aria-pressed={signup} onClick={() => switchMode(true)}>Create account</button>
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} noValidate={signup}>
             {signup ? (
@@ -130,7 +139,7 @@ function Login() {
                 {field('phone', 'Mobile number', { type: 'tel', inputMode: 'numeric', maxLength: 10, autoComplete: 'tel-national' })}
               </>
             ) : (
-              field('identifier', 'Member ID or email', { autoComplete: 'username' })
+              field('identifier', admin ? 'Admin ID' : 'Member ID or email', { autoComplete: 'username' })
             )}
             {field('password', 'Password', { type: show ? 'text' : 'password', autoComplete: signup ? 'new-password' : 'current-password' })}
             {signup && field('confirm', 'Confirm password', { type: show ? 'text' : 'password', autoComplete: 'new-password' })}
@@ -139,7 +148,7 @@ function Login() {
               <button type="button" className={styles.link} onClick={() => setShow(!show)} aria-pressed={show}>
                 {show ? <EyeOff size={15} /> : <Eye size={15} />} {show ? 'Hide password' : 'Show password'}
               </button>
-              {!signup && <Link to="/support">Forgot password?</Link>}
+              {!signup && !admin && <Link to="/support">Forgot password?</Link>}
             </div>
 
             <label className={styles.check}>
@@ -170,7 +179,7 @@ function Login() {
               {!signup && (
                 <div role="group" aria-label="Fill in a demo account">
                   <span>Try a demo account:</span>
-                  {DEMO_ACCOUNTS.map((account) => (
+                  {(admin ? ADMIN_ACCOUNTS : DEMO_ACCOUNTS).map((account) => (
                     <button
                       key={account.id}
                       type="button"

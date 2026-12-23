@@ -93,7 +93,7 @@ function useMockState() {
   const user = state.loggedIn
     ? {
         ...demoUser,
-        name: findAccount(state.userId)?.name || demoUser.name,
+        name: state.names?.[state.userId] || findAccount(state.userId)?.name || demoUser.name,
         id: state.userId || demoUser.id,
         role: state.role || 'user',
         balances,
@@ -149,6 +149,8 @@ function useMockState() {
   return {
     ...state,
     user,
+    authReady: true,
+    updateName: async (name) => setState((prev) => ({ ...prev, names: { ...prev.names, [prev.userId]: name } })),
     nextStart,
     endDate: giveaway?.endDate,
     joinPrize,
@@ -184,6 +186,7 @@ function useMockState() {
 function useApiState() {
   const { giveaway, nextStartDate, reload } = useData();
   const [me, setMe] = useState(null);
+  const [authReady, setAuthReady] = useState(() => !api.getToken());
   const endedReloadedForRef = useRef(null);
 
   async function refreshMe(throwOnError = false) {
@@ -208,13 +211,18 @@ function useApiState() {
   }
 
   useEffect(() => {
-    if (api.getToken()) refreshMe();
+    if (api.getToken()) refreshMe().finally(() => setAuthReady(true));
   }, []);
 
   const claim = me?.claim;
 
   return {
     loggedIn: Boolean(me),
+    authReady,
+    async updateName(name) {
+      await api.updateMe(name);
+      await refreshMe();
+    },
     user: me ? { id: me.user.userId, name: me.user.name, role: me.user.role || 'user', balances: me.user.balances } : null,
     joined: me?.joined || [],
     status: giveaway?.status || 'active', // decided by the server, not the browser

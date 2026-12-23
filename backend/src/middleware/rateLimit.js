@@ -27,7 +27,7 @@ export const readLimiter = rateLimit({
 
 export const adminLimiter = rateLimit({
   windowMs: 60 * 1000,
-  limit: 60,
+  limit: 240,
   skip: skipInTest,
   keyGenerator: (req) => req.user?.id || ipKeyGenerator(req.ip),
   handler,

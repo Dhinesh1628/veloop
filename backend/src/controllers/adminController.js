@@ -7,9 +7,12 @@ import User from '../models/User.js';
 import { ApiError, formatGiveaway } from '../utils/helpers.js';
 import { selectWinners } from '../utils/selectWinners.js';
 import { toCsv } from '../utils/csv.js';
+import { recordAdmin } from '../utils/audit.js';
+import { checkWindow, parsePrizes, CLAIM_DAYS } from '../utils/giveawayRules.js';
 import { findCurrentGiveaway, findNextGiveaway } from './giveawayController.js';
 
-const VALID_CLAIM_STATUSES = ['submitted', 'processing', 'delivered'];
+const VALID_CLAIM_STATUSES = ['submitted', 'processing', 'delivered', 'rejected'];
+const FINAL = ['delivered', 'rejected'];
 
 // GET /api/admin/overview
 export async function getAdminOverview(req, res) {
@@ -66,21 +69,20 @@ export async function updateClaimStatus(req, res) {
     throw new ApiError(400, 'VALIDATION_ERROR');
   }
 
-  const claim = await PrizeClaim.findByIdAndUpdate(
-    req.params.claimId,
-    { status },
-    { returnDocument: 'after' },
-  );
-  if (!claim) throw new ApiError(404, 'NOT_FOUND');
+  const note = typeof req.body?.note === 'string' ? req.body.note.trim().slice(0, 500) : '';
+  // a rejection must say why
+  if (status === 'rejected' && !note) throw new ApiError(400, 'VALIDATION_ERROR');
 
-  await AuditLog.create({
-    action: 'CLAIM_STATUS_UPDATED',
-    user: req.user._id,
-    giveaway: claim.giveaway,
-    prizeId: claim.prizeId,
-    result: status.toUpperCase(),
-    ip: req.ip,
-  });
+  const claim = await PrizeClaim.findById(req.params.claimId);
+  if (!claim) throw new ApiError(404, 'NOT_FOUND');
+  if (FINAL.includes(claim.status)) throw new ApiError(409, 'CLAIM_CLOSED');
+
+  claim.status = status;
+  if (note) claim.notes.push({ text: note, by: req.user._id });
+  await claim.save();
+
+  const action = { processing: 'CLAIM_APPROVED', rejected: 'CLAIM_REJECTED' }[status] || 'CLAIM_STATUS_UPDATED';
+  await recordAdmin(req, action, { user: claim.user, giveaway: claim.giveaway, prizeId: claim.prizeId, result: status.toUpperCase() });
 
   res.json({ id: claim.id, status: claim.status });
 }
@@ -90,16 +92,11 @@ export async function endGiveawayNow(req, res) {
   const giveaway = await Giveaway.findOne({ giveawayId: req.params.id });
   if (!giveaway) throw new ApiError(404, 'GIVEAWAY_NOT_FOUND');
 
+  if (giveaway.published === false) throw new ApiError(409, 'NOT_PUBLISHED');
   if (giveaway.getStatus() !== 'ended') {
     giveaway.endAt = new Date(Date.now() - 1000);
     await giveaway.save();
-    await AuditLog.create({
-      action: 'GIVEAWAY_ENDED_ADMIN',
-      user: req.user._id,
-      giveaway: giveaway._id,
-      result: 'ENDED',
-      ip: req.ip,
-    });
+    await recordAdmin(req, 'GIVEAWAY_ENDED_ADMIN', { giveaway: giveaway._id, result: 'ENDED' });
   }
 
   res.json({ giveaway: formatGiveaway(giveaway) });
@@ -111,7 +108,10 @@ export async function triggerSelectWinners(req, res) {
   if (!giveaway) throw new ApiError(404, 'GIVEAWAY_NOT_FOUND');
   if (giveaway.getStatus() !== 'ended') throw new ApiError(400, 'GIVEAWAY_NOT_ACTIVE');
 
-  const summary = await selectWinners(giveaway);
+  // drawn winners stay private until verified and published
+  const summary = await selectWinners(giveaway, { published: false });
+  const added = summary.reduce((sum, item) => sum + item.added, 0);
+  await recordAdmin(req, 'WINNER_SELECTION_RUN', { giveaway: giveaway._id, result: `${added}_ADDED` });
   res.json({ summary });
 }
 
@@ -140,14 +140,7 @@ export async function setMemberBlocked(req, res) {
   member.blocked = blocked;
   await member.save();
 
-  const giveaway = await findCurrentGiveaway();
-  await AuditLog.create({
-    action: blocked ? 'MEMBER_BLOCKED' : 'MEMBER_UNBLOCKED',
-    user: req.user._id,
-    giveaway: giveaway?._id,
-    result: `${blocked ? 'BLOCKED' : 'UNBLOCKED'}_${member.userId}`,
-    ip: req.ip,
-  });
+  await recordAdmin(req, blocked ? 'MEMBER_BLOCKED' : 'MEMBER_UNBLOCKED', { user: member._id, result: member.userId });
 
   res.json({ userId: member.userId, blocked: member.blocked });
 }
@@ -167,7 +160,7 @@ export async function exportClaims(req, res) {
     ...fields.map((f) => c.details?.[f]),
   ]);
 
-  await AuditLog.create({ action: 'CLAIMS_EXPORTED', user: req.user._id, giveaway: giveaway._id, result: `${rows.length}_ROWS`, ip: req.ip });
+  await recordAdmin(req, 'CLAIMS_EXPORTED', { giveaway: giveaway._id, result: `${rows.length}_ROWS` });
 
   res.set('Cache-Control', 'no-store');
   res.attachment(`claims-${giveaway.giveawayId}.csv`);
@@ -175,24 +168,38 @@ export async function exportClaims(req, res) {
 }
 
 const DAY = 24 * 60 * 60 * 1000;
-// winners have 7 days to claim, so the next giveaway must not replace this one before then
-const CLAIM_DAYS = 7;
 
-// POST /api/admin/giveaways   body: { title, startAt, durationDays }
-// Schedules the next giveaway with the same prizes as the latest one.
+// POST /api/admin/giveaways   body: { title, startAt, durationDays | endAt, prizes?, draft? }
+// Without prizes it reuses the latest giveaway's. A draft can be edited before publishing.
 export async function scheduleGiveaway(req, res) {
-  const title = typeof req.body?.title === 'string' ? req.body.title.trim() : '';
-  const startAt = new Date(req.body?.startAt);
-  const days = req.body?.durationDays;
-  if (title.length < 3 || title.length > 80 || !Number.isInteger(days) || days < 1 || days > 60 || Number.isNaN(startAt.getTime())) {
+  const body = req.body || {};
+  const title = typeof body.title === 'string' ? body.title.trim() : '';
+  const startAt = new Date(body.startAt);
+  const days = body.durationDays;
+  const draft = body.draft === true;
+  const endAt = body.endAt === undefined ? new Date(startAt.getTime() + days * DAY) : new Date(body.endAt);
+  const badDays = body.endAt === undefined && (!Number.isInteger(days) || days < 1 || days > 60);
+  if (title.length < 3 || title.length > 80 || badDays || Number.isNaN(startAt.getTime()) || Number.isNaN(endAt.getTime())) {
     throw new ApiError(400, 'VALIDATION_ERROR');
   }
 
-  if (await findNextGiveaway()) throw new ApiError(409, 'NEXT_ALREADY_SCHEDULED');
+  if (!draft && (await findNextGiveaway())) throw new ApiError(409, 'NEXT_ALREADY_SCHEDULED');
   const current = await findCurrentGiveaway();
-  if (!current) throw new ApiError(404, 'GIVEAWAY_NOT_FOUND');
-  const earliest = Math.max(current.endAt.getTime() + CLAIM_DAYS * DAY, Date.now());
-  if (startAt.getTime() < earliest) throw new ApiError(400, 'START_TOO_EARLY', { earliest: new Date(earliest) });
+  if (!draft && current) {
+    // winners have CLAIM_DAYS to claim, so the next one must not replace this one before then
+    const earliest = Math.max(current.endAt.getTime() + CLAIM_DAYS * DAY, Date.now());
+    if (startAt.getTime() < earliest) throw new ApiError(400, 'START_TOO_EARLY', { earliest: new Date(earliest) });
+  }
+  await checkWindow({ startAt, endAt, publishing: !draft });
+
+  let prizes;
+  if (body.prizes !== undefined) prizes = parsePrizes(body.prizes);
+  else if (current) {
+    prizes = current.prizes.map((p) => {
+      const { _id, participants: _count, ...prize } = p.toObject();
+      return prize;
+    });
+  } else throw new ApiError(400, 'VALIDATION_ERROR');
 
   const base = `GW-${startAt.toISOString().slice(0, 7)}`;
   const taken = await Giveaway.countDocuments({ giveawayId: { $regex: '^' + base } });
@@ -200,13 +207,11 @@ export async function scheduleGiveaway(req, res) {
     giveawayId: taken ? `${base}-${taken + 1}` : base,
     title,
     startAt,
-    endAt: new Date(startAt.getTime() + days * DAY),
-    prizes: current.prizes.map((p) => {
-      const { _id, participants: _count, ...prize } = p.toObject();
-      return prize;
-    }),
+    endAt,
+    prizes,
+    published: !draft,
   });
 
-  await AuditLog.create({ action: 'GIVEAWAY_SCHEDULED', user: req.user._id, giveaway: giveaway._id, result: giveaway.giveawayId, ip: req.ip });
-  res.status(201).json({ id: giveaway.giveawayId, title, startDate: giveaway.startAt, endDate: giveaway.endAt });
+  await recordAdmin(req, draft ? 'GIVEAWAY_CREATED' : 'GIVEAWAY_SCHEDULED', { giveaway: giveaway._id, result: giveaway.giveawayId });
+  res.status(201).json({ id: giveaway.giveawayId, title, startDate: giveaway.startAt, endDate: giveaway.endAt, published: !draft });
 }

@@ -13,10 +13,12 @@ import Info from './pages/Info/Info';
 import DemoBar from './components/DemoBar/DemoBar';
 import { LoadingPage, ErrorPage } from './components/PageState/PageState';
 import { useData } from './context/DataContext';
+import { Wallet, Profile, MyParticipations } from './pages/Account/Account';
+import { PrizesPage, WinnersPage } from './pages/Account/Browse';
 import { useApiMode } from './services/api';
 
 // only admins need this, so visitors don't download it
-const Admin = lazy(() => import('./pages/Admin/Admin'));
+const AdminApp = lazy(() => import('./admin/AdminApp'));
 
 function App() {
   const { pathname, hash } = useLocation();
@@ -34,6 +36,18 @@ function App() {
     }
   }, [pathname, hash, Boolean(giveaway)]);
 
+  // the admin portal has its own layout: no customer navigation, footer or demo bar
+  if (pathname === '/admin/login') return <Login key="admin" admin />;
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+    return (
+      <Suspense fallback={<LoadingPage />}>
+        <Routes>
+          <Route path="/admin/*" element={<AdminApp />} />
+        </Routes>
+      </Suspense>
+    );
+  }
+
   let page;
   // prizes is set once the data has arrived, even when there is no giveaway
   if (loading && !prizes) page = <LoadingPage />;
@@ -43,8 +57,13 @@ function App() {
       <Routes>
         <Route path="/" element={giveaway ? <Giveaway /> : <NoGiveaway nextStart={nextStartDate} onStart={reload} />} />
         <Route path="/giveaway/:slug" element={giveaway ? <GiveawayDetail /> : <NoGiveaway nextStart={nextStartDate} onStart={reload} />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/admin" element={<Suspense fallback={<LoadingPage />}><Admin /></Suspense>} />
+        <Route path="/prizes" element={<PrizesPage />} />
+        <Route path="/prizes/:slug" element={giveaway ? <GiveawayDetail /> : <NoGiveaway nextStart={nextStartDate} onStart={reload} />} />
+        <Route path="/winners" element={giveaway ? <WinnersPage /> : <NoGiveaway nextStart={nextStartDate} onStart={reload} />} />
+        <Route path="/wallet" element={<Wallet />} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/my-participations" element={<MyParticipations />} />
+        <Route path="/login" element={<Login key="member" />} />
         <Route path="/earn" element={<Earn />} />
         <Route path="/terms" element={<Info key="terms" page="terms" />} />
         <Route path="/privacy" element={<Info key="privacy" page="privacy" />} />

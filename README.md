@@ -13,8 +13,21 @@ A giveaway section for VELOOP Rewards: members spend VEs, SVEs or Tokens to ente
 - Current and previous winners with masked IDs, winner claim form with deadline and status
 - Ways to earn, Terms, Privacy and Support pages
 - Sign up and log in (member ID or email), "keep me signed in", lockout after repeated wrong passwords. Without the backend, accounts stay in the browser and are for demonstration only. New accounts get a demo welcome balance
-- Admin dashboard: claims, CSV export, block members, end a giveaway, select winners, schedule the next one
+- Separate admin portal at `/admin` (see below)
 - Themed loader with card skeletons, and an empty state when no giveaway is running
+
+## Two portals
+**Customer site** (`/`): `/prizes`, `/prizes/:slug`, `/winners`, and for signed in members `/wallet`, `/profile`, `/my-participations`. It shows no admin navigation.
+
+**Admin portal** (`/admin`, sign in at `/admin/login`): its own sidebar layout with Dashboard, Giveaways, Prizes, Participants, Entries, Winners, Claims, Fraud Monitoring, Transactions, Audit Logs and Settings.
+
+- Every `/api/admin/*` route checks the token and the admin role on the server (401 without a valid token, 403 for customers). There is no admin sign-up.
+- Giveaways can be saved as drafts, edited and published. Fees, currency, winner counts and the prize list lock once entries are open.
+- Winners are drawn, verified, then published; customers see nothing before publishing.
+- Claims can be approved, rejected (with a note) or completed. Delivered and rejected claims are final.
+- Admin actions are written to an audit log that the app cannot edit or delete.
+- With sample data (no backend) the portal only offers the demo controls; record pages need the backend.
+- Prize images are set by path or https URL; there is no file upload.
 
 ## Giveaway states
 
@@ -57,7 +70,9 @@ npm run dev:memory        # add -- --ended to start with results out
 npm run dev:api           # second terminal, project root
 ```
 
-Demo member IDs (both modes): `VE10025` (normal), `VE20001` (low balance), `VE90001` (admin), password `demo1234`.
+Demo member IDs (both modes): `VE10025` (normal), `VE20001` (low balance), password `demo1234`.
+
+Admin account: `VE90001`, same demo password, signs in at `/admin/login`. It manages giveaways and cannot enter them. Change this password before any real use.
 
 With a real MongoDB (Atlas or a replica set), copy `backend/.env.example` to `backend/.env`, then run `npm run seed` and `npm run dev` in `backend`. The one-entry index changed from per prize to per giveaway: an existing database needs its `participations` indexes rebuilt (the seed script does this but erases data).
 
@@ -75,7 +90,8 @@ cd backend && npm test
 src/
   components/   Navbar, Hero, Stats, WinnerTicker, PrizeCard, JoinBox, Countdown, HowItWorks,
                 Winners, ClaimForm, Trust, Rules, Faq, Footer, Modal, NotifyButton, PageState, DemoBar
-  pages/        Giveaway, GiveawayDetail, Earn, Info, Login, Admin, NotFound
+  pages/        Giveaway, GiveawayDetail, Account, Earn, Info, Login, NotFound
+  admin/        Admin portal layout and pages (loaded only for /admin)
   context/      AppContext (user and entries), DataContext (giveaway data, loading, errors)
   services/     api.js (backend calls, mock fallback when no API is configured)
   data/         giveawayData.js (sample data), content.js (page copy)
@@ -238,4 +254,5 @@ Screenshots of join, insufficient balance and claim status come from a local run
 | 16 | Password login (scrypt hashes), same error for a wrong ID and a wrong password |
 | 17 | Block/unblock members from the admin dashboard; blocked members can't join or claim; actions are audit logged |
 | 18 | CSV export of prize claims for fulfilment (admin only, formula-safe), proxy fix so the fraud check sees real visitor IPs on Render, 24 API tests |
-| Final | Scheduling the next giveaway, empty state, card skeletons, archived status, previous-winners fix, screenshots, 42 API tests |
+| Final | Scheduling the next giveaway, empty state, card skeletons, archived status, previous-winners fix, screenshots, 43 API tests |
+| Portals | Separate customer and admin portals, draft and publish, winner verification, claim review, fraud review, 52 API tests |

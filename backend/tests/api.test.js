@@ -584,3 +584,12 @@ test('account age and past blocks raise the risk score without blocking alone', 
   assert.equal(result.riskScore, 50);
   assert.equal(result.blocked, false);
 });
+
+test('an admin cannot enter a giveaway or claim a prize', async () => {
+  const token = await loginAs('VE90001');
+  const join = await call('POST', '/giveaways/GW-2026-12/join', { token, body: { prizeId: 'PRIZE-002' } });
+  assert.equal(join.status, 403);
+  assert.equal(join.body.code, 'MEMBER_ONLY');
+  const claim = await call('POST', '/giveaways/GW-2026-12/claim', { token, body: {} });
+  assert.equal(claim.body.code, 'MEMBER_ONLY');
+});

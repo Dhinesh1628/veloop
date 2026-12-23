@@ -30,6 +30,12 @@ export function requireNotBlocked(req, res, next) {
   next();
 }
 
+// admins run the giveaway, so they can't take part in it
+export function requireMember(req, res, next) {
+  if (req.user.role === 'admin') return next(new ApiError(403, 'MEMBER_ONLY'));
+  next();
+}
+
 export function requireAdmin(req, res, next) {
   if (req.user?.role !== 'admin') return next(new ApiError(403, 'ADMIN_REQUIRED'));
   next();

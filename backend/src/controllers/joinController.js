@@ -6,6 +6,7 @@ import User from '../models/User.js';
 import Participation from '../models/Participation.js';
 import EntryTransaction from '../models/EntryTransaction.js';
 import AuditLog from '../models/AuditLog.js';
+import Setting from '../models/Setting.js';
 import { ApiError } from '../utils/helpers.js';
 import { evaluateJoinRisk } from '../utils/riskCheck.js';
 
@@ -23,6 +24,7 @@ function receipt(tx) {
 // POST /api/giveaways/:id/join   body: { prizeId }   header: Idempotency-Key
 // The client only says which prize. Fee, currency and user all come from the server.
 export async function joinGiveaway(req, res) {
+  if (await Setting.exists({ key: 'joinsPaused', value: true })) throw new ApiError(503, 'JOINS_PAUSED');
   const { prizeId } = req.body || {};
   const key = req.get('Idempotency-Key')?.trim() || undefined;
   const rawDevice = (req.get('X-Device-Id') || '').slice(0, 64);
@@ -32,7 +34,7 @@ export async function joinGiveaway(req, res) {
     throw new ApiError(400, 'VALIDATION_ERROR');
   }
 
-  const giveaway = await Giveaway.findOne({ giveawayId: req.params.id });
+  const giveaway = await Giveaway.findOne({ giveawayId: req.params.id, published: { $ne: false } });
   if (!giveaway) throw new ApiError(404, 'GIVEAWAY_NOT_FOUND');
 
   const log = (action, result, extra = {}) =>

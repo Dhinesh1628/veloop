@@ -109,7 +109,7 @@ function Giveaway() {
                   </button>
                 ))}
               </div>
-              {user && (
+              {user && user.role !== 'admin' && (
                 <>
                   <button type="button" className={styles.chip} aria-pressed={onlyJoined} onClick={() => setOnlyJoined(!onlyJoined)}>
                     Joined ({joined.length})

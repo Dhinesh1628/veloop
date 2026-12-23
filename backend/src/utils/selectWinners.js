@@ -5,7 +5,7 @@ import User from '../models/User.js';
 
 const activeSelections = new Map();
 
-async function runSelection(giveaway) {
+async function runSelection(giveaway, published) {
   if (giveaway.getStatus() !== 'ended') {
     throw new Error('Winners can only be selected after the giveaway ends');
   }
@@ -14,7 +14,7 @@ async function runSelection(giveaway) {
   const summary = [];
   for (const prize of giveaway.prizes) {
     const existing = await Winner.find({ giveaway: giveaway._id, prizeId: prize.prizeId });
-    const needed = prize.winnerCount - existing.length;
+    const needed = prize.winnerCount - existing.filter((w) => !w.disqualified).length;
     if (needed <= 0) {
       summary.push({ prize: prize.name, added: 0 });
       continue;
@@ -29,7 +29,7 @@ async function runSelection(giveaway) {
     let added = 0;
     for (const p of picked) {
       try {
-        await Winner.create({ giveaway: giveaway._id, prizeId: prize.prizeId, user: p.user });
+        await Winner.create({ giveaway: giveaway._id, prizeId: prize.prizeId, user: p.user, published });
         await AuditLog.create({ action: 'WINNER_SELECTED', user: p.user, giveaway: giveaway._id, prizeId: prize.prizeId });
         added += 1;
       } catch (err) {
@@ -43,10 +43,10 @@ async function runSelection(giveaway) {
 
 // Picks random winners from participations, up to each prize's winnerCount.
 // Safe to run twice or concurrently: prizes that already have enough winners are skipped.
-export async function selectWinners(giveaway) {
+export async function selectWinners(giveaway, { published = true } = {}) {
   const key = String(giveaway._id);
   const prev = activeSelections.get(key) || Promise.resolve();
-  const current = prev.then(() => runSelection(giveaway));
+  const current = prev.then(() => runSelection(giveaway, published));
   activeSelections.set(key, current.catch(() => {}));
   try {
     return await current;

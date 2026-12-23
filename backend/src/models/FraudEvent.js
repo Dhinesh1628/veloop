@@ -12,6 +12,9 @@ const fraudEventSchema = new mongoose.Schema(
     reason: String,
     signals: Object,
     action: { type: String, enum: ['FLAGGED', 'BLOCKED'], required: true },
+    reviewStatus: { type: String, enum: ['open', 'reviewed', 'dismissed', 'confirmed'], default: 'open' },
+    reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    reviewedAt: Date,
   },
   { timestamps: true },
 );

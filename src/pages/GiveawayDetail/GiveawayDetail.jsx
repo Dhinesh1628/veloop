@@ -48,7 +48,7 @@ function GiveawayDetail() {
         <ArrowLeft size={16} /> Giveaway Home
       </Link>
 
-      {status === 'active' && !(user && joined.length > 0) && (
+      {status === 'active' && !(user && (joined.length > 0 || user.role === 'admin')) && (
         <div className={styles.stickyCta} data-sticky-cta>
           <span>Entry fee <strong>{fee}</strong></span>
           <button type="button" className="btn btn-green" onClick={() => document.getElementById('join').scrollIntoView({ block: 'center' })}>

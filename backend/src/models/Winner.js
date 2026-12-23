@@ -7,6 +7,10 @@ const winnerSchema = new mongoose.Schema(
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     selectionMethod: { type: String, default: 'random' },
     selectedAt: { type: Date, default: Date.now },
+    // winners drawn from the portal stay hidden until verified and published
+    published: { type: Boolean, default: true },
+    verifiedAt: Date,
+    disqualified: { type: Boolean, default: false },
   },
   { timestamps: true },
 );

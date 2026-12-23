@@ -11,7 +11,7 @@ import styles from './JoinBox.module.css';
 export function CardAction({ prize }) {
   const { user, status, joined } = useApp();
   const hasJoined = Boolean(user && joined.includes(prize.id));
-  const entered = Boolean(user && joined.length > 0);
+  const entered = Boolean(user && (joined.length > 0 || user.role === 'admin'));
   const label =
     status === 'ended' ? 'View results' : status === 'upcoming' ? 'View Giveaway' : hasJoined ? "You're in ✓" : entered ? 'View Giveaway' : 'Join Giveaway';
   return (
@@ -80,12 +80,21 @@ function JoinBox({ prize }) {
         </button>
       );
     }
+    if (user.role === 'admin') {
+      return (
+        <div className={styles.joined}>
+          <strong>You're signed in as an admin</strong>
+          <span>Admin accounts manage giveaways and can't enter them.</span>
+          <Link to="/admin">Open the admin dashboard</Link>
+        </div>
+      );
+    }
     if (hasJoined) {
       return (
         <div className={styles.joined}>
           <strong>✓ You're already participating</strong>
           <span>Your entry has been recorded. Your entries in this giveaway: 1</span>
-          <Link to="/?filter=joined#prizes">View all my entries</Link>
+          <Link to="/my-participations">View all my entries</Link>
         </div>
       );
     }
@@ -94,7 +103,7 @@ function JoinBox({ prize }) {
         <div className={styles.joined}>
           <strong>You've already entered this giveaway</strong>
           <span>Each account gets one entry per giveaway, for one prize.</span>
-          <Link to="/?filter=joined#prizes">View my entry</Link>
+          <Link to="/my-participations">View my entry</Link>
         </div>
       );
     }
@@ -121,7 +130,7 @@ function JoinBox({ prize }) {
   return (
     <div className={styles.box}>
       <div className={styles.row}><span>Entry fee</span><strong>{fee}</strong></div>
-      {user && status === 'active' && !hasJoined && (
+      {user && user.role !== 'admin' && status === 'active' && !hasJoined && (
         <div className={styles.row}><span>Your balance</span><strong>{formatFee(balance, prize.currency)}</strong></div>
       )}
       <div className={styles.action}>{renderAction()}</div>

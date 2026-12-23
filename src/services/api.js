@@ -26,12 +26,23 @@ const errorMessages = {
   NEXT_ALREADY_SCHEDULED: 'The next giveaway is already scheduled.',
   START_TOO_EARLY: 'Start at least 7 days after this giveaway closes, so winners can claim.',
   ADMIN_REQUIRED: 'Admin access is required for this action.',
+  MEMBER_ONLY: "Admin accounts can't enter giveaways or claim prizes.",
   INVALID_TOKEN: 'Your session is invalid. Please log in again.',
   TOKEN_EXPIRED: 'Your session has expired. Please log in again.',
   CLAIM_EXPIRED: 'The claim window for this prize has expired.',
   GIVEAWAY_NOT_ENDED: 'Winner selection is available only after the giveaway ends.',
   VALIDATION_ERROR: 'Please check the details you entered.',
   RATE_LIMITED: 'Too many attempts. Please wait a minute and try again.',
+  JOINS_PAUSED: 'Entries are paused right now. Please try again later.',
+  GIVEAWAY_LOCKED: 'This cannot be changed once entries are open or the giveaway has closed.',
+  INVALID_DATES: 'Check the dates: the end must be after the start, at most 60 days later, and not in the past.',
+  ALREADY_PUBLISHED: 'This has already been published.',
+  NOT_PUBLISHED: 'Publish the giveaway first.',
+  WINNER_NOT_ELIGIBLE: 'This winner is not eligible. Disqualify them and run selection again.',
+  WINNERS_NOT_VERIFIED: 'Verify every winner before publishing.',
+  NOTHING_TO_PUBLISH: 'There are no winners waiting to be published.',
+  CLAIM_CLOSED: 'This claim is already closed.',
+  USER_NOT_FOUND: 'That member was not found.',
   NETWORK_ERROR: "Couldn't reach the server. Check your connection and try again.",
 };
 
@@ -142,34 +153,17 @@ export function submitClaim(giveawayId, details) {
   });
 }
 
-export function getAdminOverview() {
-  return request('/api/admin/overview');
+// every admin call goes through here; the server checks the role on each one
+export function adminRequest(path, method = 'GET', body) {
+  return request(`/api/admin${path}`, { method, body: body ? JSON.stringify(body) : undefined });
 }
 
-export function updateAdminClaimStatus(claimId, status) {
-  return request(`/api/admin/claims/${claimId}/status`, {
-    method: 'PATCH',
-    body: JSON.stringify({ status }),
-  });
+export function getPublicGiveaways() {
+  return request('/api/giveaways');
 }
 
-export function endGiveawayAdmin(giveawayId) {
-  return request(`/api/admin/giveaways/${giveawayId}/end`, { method: 'POST' });
-}
-
-export function selectWinnersAdmin(giveawayId) {
-  return request(`/api/admin/giveaways/${giveawayId}/select-winners`, { method: 'POST' });
-}
-
-export function getAdminMembers(search) {
-  return request(`/api/admin/members?search=${encodeURIComponent(search)}`);
-}
-
-export function setMemberBlocked(userId, blocked) {
-  return request(`/api/admin/members/${userId}/block`, {
-    method: 'PATCH',
-    body: JSON.stringify({ blocked }),
-  });
+export function updateMe(name) {
+  return request('/api/me', { method: 'PATCH', body: JSON.stringify({ name }) });
 }
 
 export async function downloadClaimsCsv() {
@@ -189,8 +183,4 @@ export async function downloadClaimsCsv() {
   link.download = 'claims.csv';
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-export function scheduleGiveawayAdmin(details) {
-  return request('/api/admin/giveaways', { method: 'POST', body: JSON.stringify(details) });
 }

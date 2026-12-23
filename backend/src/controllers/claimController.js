@@ -5,6 +5,7 @@ import AuditLog from '../models/AuditLog.js';
 import { ApiError } from '../utils/helpers.js';
 
 const CLAIM_WINDOW = 7 * 24 * 60 * 60 * 1000;
+const SHOWN = { published: { $ne: false }, disqualified: { $ne: true } };
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 // The prize type stored on the server decides which fields are required
@@ -23,7 +24,7 @@ const requiredFields = {
 
 // POST /api/giveaways/:id/claim   body: { details, prizeId? }
 export async function submitClaim(req, res) {
-  const giveaway = await Giveaway.findOne({ giveawayId: req.params.id });
+  const giveaway = await Giveaway.findOne({ giveawayId: req.params.id, published: { $ne: false } });
   if (!giveaway) throw new ApiError(404, 'GIVEAWAY_NOT_FOUND');
   if (giveaway.getStatus() !== 'ended') throw new ApiError(403, 'CLAIM_NOT_ALLOWED');
 
@@ -32,9 +33,9 @@ export async function submitClaim(req, res) {
   // the winner record is looked up for the logged in user, not taken from the request
   let winner;
   if (requestedPrizeId) {
-    winner = await Winner.findOne({ giveaway: giveaway._id, user: req.user._id, prizeId: requestedPrizeId });
+    winner = await Winner.findOne({ giveaway: giveaway._id, user: req.user._id, prizeId: requestedPrizeId, ...SHOWN });
   } else {
-    const winners = await Winner.find({ giveaway: giveaway._id, user: req.user._id }).sort({ createdAt: 1 });
+    const winners = await Winner.find({ giveaway: giveaway._id, user: req.user._id, ...SHOWN }).sort({ createdAt: 1 });
     if (winners.length === 1) {
       winner = winners[0];
     } else if (winners.length > 1) {

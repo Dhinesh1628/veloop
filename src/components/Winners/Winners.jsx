@@ -89,7 +89,7 @@ function CurrentWinners() {
         <div className={styles.empty}>
           <h3>{joined.length > 0 ? 'Thanks for participating!' : "Didn't win this time?"}</h3>
           <p>Better luck next time. Keep participating for the next giveaway.</p>
-          <Link to="/#prizes" className="btn btn-outline-green">Explore next giveaway</Link>
+          <Link to="/prizes" className="btn btn-outline-green">Explore next giveaway</Link>
         </div>
       )}
       <div className={styles.toolbar}>

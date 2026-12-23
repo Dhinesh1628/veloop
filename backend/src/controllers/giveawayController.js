@@ -5,17 +5,21 @@ import Winner from '../models/Winner.js';
 import PrizeClaim from '../models/PrizeClaim.js';
 import { ApiError, formatGiveaway, formatPrize, maskUserId } from '../utils/helpers.js';
 
+// drafts stay private, and only published winners are shown
+const LIVE = { published: { $ne: false } };
+const SHOWN = { published: { $ne: false }, disqualified: { $ne: true } };
+
 export async function findCurrentGiveaway() {
   // the latest giveaway that has started is the current one
-  return Giveaway.findOne({ startAt: { $lte: new Date() } }).sort({ startAt: -1 });
+  return Giveaway.findOne({ startAt: { $lte: new Date() }, ...LIVE }).sort({ startAt: -1 });
 }
 
 export async function findNextGiveaway() {
-  return Giveaway.findOne({ startAt: { $gt: new Date() } }).sort({ startAt: 1 });
+  return Giveaway.findOne({ startAt: { $gt: new Date() }, ...LIVE }).sort({ startAt: 1 });
 }
 
 async function findGiveaway(giveawayId) {
-  const giveaway = await Giveaway.findOne({ giveawayId });
+  const giveaway = await Giveaway.findOne({ giveawayId, ...LIVE });
   if (!giveaway) throw new ApiError(404, 'GIVEAWAY_NOT_FOUND');
   return giveaway;
 }
@@ -37,24 +41,24 @@ export async function getWinners(req, res) {
   const giveaway = await findGiveaway(req.params.id);
   if (giveaway.getStatus() !== 'ended') return res.json({ announced: false, winners: {} });
 
-  const winners = await Winner.find({ giveaway: giveaway._id }).populate('user', 'userId');
+  const winners = await Winner.find({ giveaway: giveaway._id, ...SHOWN }).populate('user', 'userId');
   const byPrize = {};
   for (const w of winners) {
     const isMe = req.user && w.user._id.equals(req.user._id);
     (byPrize[w.prizeId] ||= []).push(isMe ? w.user.userId : maskUserId(w.user.userId));
   }
-  res.json({ announced: true, winners: byPrize });
+  res.json({ announced: winners.length > 0, winners: byPrize });
 }
 
 // GET /api/giveaways/previous
 export async function getPrevious(req, res) {
-  const ended = await Giveaway.find({ endAt: { $lt: new Date() } }).sort({ endAt: -1 }).limit(5);
+  const ended = await Giveaway.find({ endAt: { $lt: new Date() }, ...LIVE }).sort({ endAt: -1 }).limit(5);
   const current = await findCurrentGiveaway();
   const list = [];
 
   for (const giveaway of ended) {
     if (current && giveaway._id.equals(current._id)) continue; // current winners are in the Winners tab
-    const winners = await Winner.find({ giveaway: giveaway._id }).populate('user', 'userId');
+    const winners = await Winner.find({ giveaway: giveaway._id, ...SHOWN }).populate('user', 'userId');
     for (const w of winners) {
       const prize = giveaway.prizes.find((p) => p.prizeId === w.prizeId);
       list.push({
@@ -156,4 +160,19 @@ export async function getMyClaim(req, res) {
   const giveaway = await findGiveaway(req.params.id);
   const claims = await PrizeClaim.find({ user: req.user._id, giveaway: giveaway._id });
   res.json({ claims: claims.map((c) => ({ prizeId: c.prizeId, status: c.status })) });
+}
+
+// GET /api/giveaways   titles and dates only; prizes of upcoming ones stay private
+export async function listPublic(req, res) {
+  const all = await Giveaway.find(LIVE).sort({ startAt: -1 }).limit(12);
+  res.json({ giveaways: all.map(formatGiveaway) });
+}
+
+// PATCH /api/me   body: { name }   only the name can be changed here
+export async function updateMe(req, res) {
+  const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+  if (name.length < 2 || name.length > 60) throw new ApiError(400, 'VALIDATION_ERROR');
+  req.user.name = name;
+  await req.user.save();
+  res.json({ name });
 }

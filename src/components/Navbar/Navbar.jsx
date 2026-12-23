@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ChevronDown, LogOut, Menu, ReceiptText, Shield, Ticket, Wallet, X } from 'lucide-react';
+import { ChevronDown, LogOut, Menu, ReceiptText, Ticket, Wallet, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import Modal from '../Modal/Modal';
 import { getErrorMessage } from '../../services/api';
@@ -12,6 +12,16 @@ const SECTIONS = [
   { id: 'winners', label: 'Winners' },
   { id: 'how-it-works', label: 'How it works' },
   { id: 'faq', label: 'FAQ' },
+];
+// the menu: pages have their own address, the rest are parts of the home page
+const LINKS = [
+  { to: '/', label: 'Home' },
+  { to: '/prizes', label: 'Prizes', id: 'prizes' },
+  { to: '/winners', label: 'Winners', id: 'winners' },
+  { to: '/#how-it-works', label: 'How it works', id: 'how-it-works' },
+  { to: '/#faq', label: 'FAQ', id: 'faq' },
+  { to: '/wallet', label: 'Wallet', member: true },
+  { to: '/profile', label: 'Profile', member: true },
 ];
 
 // Which home page section is being read, so the matching link can be marked.
@@ -106,16 +116,24 @@ function Navbar() {
         </Link>
 
         <nav id="primary-nav" className={`${styles.links} ${open === 'nav' ? styles.show : ''}`} aria-label="Primary">
-          {SECTIONS.map((s) => (
-            <a key={s.id} href={`/#${s.id}`} onClick={close} aria-current={active === s.id ? 'true' : undefined}>
-              {s.label}
-            </a>
+          {LINKS.filter((l) => !l.member || (user && user.role !== 'admin')).map((l) => (
+            <Link
+              key={l.to}
+              to={l.to}
+              onClick={close}
+              aria-current={(pathname === '/' ? l.id && active === l.id : pathname === l.to) ? 'true' : undefined}
+            >
+              {l.label}
+            </Link>
           ))}
         </nav>
 
         <div className={styles.right}>
           {user ? (
             <>
+              {user.role === 'admin' ? (
+                <Link className="btn btn-outline-green btn-sm" to="/admin" onClick={close}>Admin portal</Link>
+              ) : (
               <div className={styles.menuWrap}>
                 <button type="button" className={styles.wallet} onClick={() => toggle('wallet')} aria-expanded={open === 'wallet'}>
                   <Wallet size={16} aria-hidden="true" />
@@ -137,6 +155,7 @@ function Navbar() {
                   </div>
                 )}
               </div>
+              )}
 
               <div className={styles.menuWrap}>
                 <button
@@ -153,16 +172,15 @@ function Navbar() {
                   <div className={styles.menu}>
                     <p className={styles.menuTitle}>{user.name}</p>
                     <p className={styles.menuSub}>{maskUserId(user.id)}</p>
-                    <Link className={styles.item} to="/?filter=joined#prizes" onClick={close}>
-                      <Ticket size={16} /> My entries ({joined.length})
-                    </Link>
-                    <button type="button" className={styles.item} onClick={openHistory}>
-                      <ReceiptText size={16} /> Entry receipts
-                    </button>
-                    {user.role === 'admin' && (
-                      <Link className={styles.item} to="/admin" onClick={close}>
-                        <Shield size={16} /> Admin dashboard
-                      </Link>
+                    {user.role !== 'admin' && (
+                      <>
+                        <Link className={styles.item} to="/my-participations" onClick={close}>
+                          <Ticket size={16} /> My entries ({joined.length})
+                        </Link>
+                        <button type="button" className={styles.item} onClick={openHistory}>
+                          <ReceiptText size={16} /> Entry receipts
+                        </button>
+                      </>
                     )}
                     <button type="button" className={styles.item} onClick={() => { close(); logout(); }}>
                       <LogOut size={16} /> Log out

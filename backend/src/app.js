@@ -22,7 +22,7 @@ app.use(helmet());
 // only the frontend's own address, not every site
 const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173').split(',');
 app.use(cors({ origin: allowedOrigins, allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key', 'X-Device-Id'] }));
-app.use(express.json({ limit: '10kb' }));
+app.use(express.json({ limit: '32kb' }));
 
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 app.use('/api', giveawayRoutes);

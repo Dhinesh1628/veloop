@@ -29,13 +29,14 @@
 .mark { width: 36px; height: 36px; border-radius: 10px; }
 .logoLight { font-weight: 400; letter-spacing: -0.02em; color: var(--muted); }
 
-.links { display: flex; gap: 8px; }
+.links { display: flex; gap: 0; }
 .links a {
   position: relative;
   display: flex;
   align-items: center;
   height: 64px;
-  padding: 0 14px;
+  padding: 0 11px;
+  white-space: nowrap;
   color: var(--text);
   font-size: 14px;
   font-weight: 500;
@@ -154,7 +155,7 @@
 
 .menuBtn { display: none; width: 44px; height: 44px; }
 
-@media (max-width: 767px) {
+@media (max-width: 991px) {
   .menuBtn { display: inline-flex; }
   .wallet, .profile { height: 44px; }
   .logoLight, .unit { display: none; }
@@ -176,4 +177,12 @@
   /* Menus span the screen so they never run off its edge. */
   .menuWrap { position: static; }
   .menu { top: 68px; left: 12px; right: 12px; width: auto; }
+}
+
+/* the smallest phones: drop the decorative icons so the header fits */
+@media (max-width: 359px) {
+  .right { gap: 2px; }
+  .wallet { padding: 0 10px; }
+  .wallet svg, .profile svg { display: none; }
+  .profile { padding: 0 5px; }
 }

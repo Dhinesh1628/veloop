@@ -22,6 +22,8 @@ const giveawaySchema = new mongoose.Schema(
     startAt: { type: Date, required: true },
     endAt: { type: Date, required: true },
     prizes: [prizeSchema],
+    // drafts are invisible to customers until an admin publishes them
+    published: { type: Boolean, default: true },
   },
   { timestamps: true },
 );

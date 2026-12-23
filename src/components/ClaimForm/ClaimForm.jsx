@@ -34,6 +34,7 @@ const STATUS_TEXT = {
   submitted: 'Claim submitted ✓ Our team will process your prize.',
   processing: 'Prize verification in progress.',
   delivered: 'Prize delivered ✓',
+  rejected: 'Claim rejected. Contact VELOOP support.',
 };
 
 // Shown only when the logged in user is in the winners list
@@ -102,7 +103,7 @@ function ClaimForm() {
                 : `${giveaway.title} · Winner ✓ · Claim by ${deadlineText}`}
           </p>
 
-          {claimed && (
+          {claimed && claimStatus !== 'rejected' && (
             <div className={styles.tracker} aria-label="Claim progress">
               {CLAIM_STEPS.map((step, index) => {
                 const done = index <= activeStepIndex;
@@ -119,7 +120,7 @@ function ClaimForm() {
         {expired ? null : !claimed ? (
           <button className="btn btn-green" onClick={() => setOpen(true)}>Claim your prize</button>
         ) : (
-          claimStatus !== 'delivered' && (
+          !['delivered', 'rejected'].includes(claimStatus) && (
             <button
               type="button"
               className="btn btn-outline-green btn-sm"
