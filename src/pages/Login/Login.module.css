@@ -44,59 +44,20 @@
   margin-bottom: 16px;
 }
 
-.presets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 18px;
-}
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 18px; padding: 4px; border-radius: 999px; background: var(--bg); }
+.modes button { min-height: 36px; border: 0; border-radius: 999px; background: none; font-size: 14px; font-weight: 600; color: var(--muted); }
+.modes button[aria-pressed='true'] { background: var(--white); color: var(--text); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12); }
 
-.presetBtn,
-.presetActive {
-  font-size: 12px;
-  font-weight: 600;
-  padding: 5px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--bg);
-  color: var(--text);
-}
+.field { margin-bottom: 14px; }
+.field label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
+.fieldError { margin: 4px 0 0; font-size: 13px; color: #b3261e; }
 
-.presetActive {
-  background: var(--green);
-  border-color: var(--green);
-  color: #fff;
-}
+.options { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; font-size: 14px; }
+.link { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: var(--green); }
+.check { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 14px; font-size: 14px; }
+.check input { margin-top: 4px; }
 
-.presetBtn:focus-visible,
-.presetActive:focus-visible {
-  outline: 2px solid var(--green);
-  outline-offset: 2px;
-}
-
-.field {
-  display: block;
-  margin-bottom: 14px;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.field span {
-  display: block;
-  margin-bottom: 6px;
-}
-
-.balances {
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px solid var(--border);
-  font-size: 13px;
-  color: var(--muted);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.balances strong {
-  color: var(--text);
-}
+.demo { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); }
+.demo p { margin: 0 0 8px; }
+.demo div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.demo button { padding: 4px 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg); font-size: 12px; font-weight: 600; color: var(--text); }

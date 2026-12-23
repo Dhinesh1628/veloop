@@ -47,6 +47,11 @@ Login for the seeded demo accounts (password `demo1234`). **Replace with the rea
 - IDs are masked. The logged in user sees their own ID unmasked so the page can show "(You)".
 - Errors: `GIVEAWAY_NOT_FOUND` 404
 
+### POST /auth/register
+Body: `{ name, email, phone, password, acceptTerms: true }`. Password: 8+ characters with a letter and a number. 201: `{ token }`. Errors: `VALIDATION_ERROR` (422, `details.fields`), `EMAIL_TAKEN` (409), `RATE_LIMITED` (429). New accounts get a demo welcome balance.
+
+`POST /auth/login` takes a member ID or an email in `userId`.
+
 ### GET /giveaways/:id
 Same shape as `/giveaways/current`. Upcoming giveaways return 404.
 
@@ -138,3 +143,13 @@ See `.env.example`. `MONGO_URI` must point to a replica set (MongoDB Atlas works
 ## Deploying behind a proxy
 
 Set `TRUST_PROXY=1` (already in `render.yaml`). Without it every visitor appears to have the proxy's IP, which breaks the rate limits and the fraud check.
+
+## Giveaway lifecycle
+
+`GET /giveaways/current` returns `{ giveaway, prizes, nextStartDate }`. `giveaway` is `null` when none has started. `nextStartDate` is `null` until one is scheduled.
+
+### POST /admin/giveaways (admin only)
+Schedules the next giveaway with the same prizes as the current one.
+- Body: `{ "title": "January Giveaway", "startAt": "2027-01-15T10:00:00Z", "durationDays": 14 }`
+- 201: `{ "id", "title", "startDate", "endDate" }`
+- Errors: `VALIDATION_ERROR` 400, `START_TOO_EARLY` 400 (less than 7 days after the current one closes), `NEXT_ALREADY_SCHEDULED` 409

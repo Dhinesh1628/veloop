@@ -25,6 +25,11 @@ export function LoadingPage() {
         <span className={styles.coin} />
       </div>
       <p role="status">{MESSAGES[index]}</p>
+      <div className={styles.skeletons} aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
     </main>
   );
 }

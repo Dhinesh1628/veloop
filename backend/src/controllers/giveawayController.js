@@ -10,6 +10,10 @@ export async function findCurrentGiveaway() {
   return Giveaway.findOne({ startAt: { $lte: new Date() } }).sort({ startAt: -1 });
 }
 
+export async function findNextGiveaway() {
+  return Giveaway.findOne({ startAt: { $gt: new Date() } }).sort({ startAt: 1 });
+}
+
 async function findGiveaway(giveawayId) {
   const giveaway = await Giveaway.findOne({ giveawayId });
   if (!giveaway) throw new ApiError(404, 'GIVEAWAY_NOT_FOUND');
@@ -18,9 +22,13 @@ async function findGiveaway(giveawayId) {
 
 // GET /api/giveaways/current
 export async function getCurrent(req, res) {
-  const giveaway = await findCurrentGiveaway();
-  if (!giveaway) throw new ApiError(404, 'GIVEAWAY_NOT_FOUND');
-  res.json({ giveaway: formatGiveaway(giveaway), prizes: giveaway.prizes.map(formatPrize) });
+  const [giveaway, next] = await Promise.all([findCurrentGiveaway(), findNextGiveaway()]);
+  // only the date of the next one is public, its prizes stay private until it starts
+  res.json({
+    giveaway: giveaway ? formatGiveaway(giveaway) : null,
+    prizes: giveaway ? giveaway.prizes.map(formatPrize) : [],
+    nextStartDate: next?.startAt || null,
+  });
 }
 
 // GET /api/giveaways/:id/winners
@@ -129,7 +137,11 @@ export async function getGiveaway(req, res) {
   const giveaway = await findGiveaway(req.params.id);
   // upcoming giveaways stay private until they start
   if (giveaway.getStatus() === 'upcoming') throw new ApiError(404, 'GIVEAWAY_NOT_FOUND');
-  res.json({ giveaway: formatGiveaway(giveaway), prizes: giveaway.prizes.map(formatPrize) });
+  const current = await findCurrentGiveaway();
+  const formatted = formatGiveaway(giveaway);
+  // an ended giveaway that a newer one has replaced
+  if (formatted.status === 'ended' && !giveaway._id.equals(current?._id)) formatted.status = 'archived';
+  res.json({ giveaway: formatted, prizes: giveaway.prizes.map(formatPrize) });
 }
 
 // GET /api/giveaways/:id/my-status

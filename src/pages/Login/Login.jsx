@@ -1,47 +1,105 @@
 import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { demoUser } from '../../data/giveawayData';
 import { getErrorMessage, useApiMode } from '../../services/api';
+import { DEMO_PASSWORD } from '../../services/mockAuth';
 import styles from './Login.module.css';
 
 const DEMO_ACCOUNTS = [
-  { id: 'VE10025', label: 'Demo User (VE10025)' },
-  { id: 'VE20001', label: 'Low Balance (VE20001)' },
-  { id: 'VE90001', label: 'Admin (VE90001)' },
+  { id: 'VE10025', label: 'Member' },
+  { id: 'VE20001', label: 'Low balance' },
+  { id: 'VE90001', label: 'Admin' },
 ];
 
+const EMPTY = { identifier: '', name: '', email: '', phone: '', password: '', confirm: '' };
+
+// returns a message per field that isn't acceptable yet
+function validate(form, signup, accepted) {
+  if (!signup) return {};
+  const errors = {};
+  if (form.name.trim().length < 2) errors.name = 'Enter your full name.';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) errors.email = 'Enter a valid email address.';
+  if (!/^[6-9]\d{9}$/.test(form.phone)) errors.phone = 'Enter a 10 digit mobile number.';
+  if (form.password.length < 8 || !/[A-Za-z]/.test(form.password) || !/\d/.test(form.password)) {
+    errors.password = 'Use at least 8 characters with a letter and a number.';
+  }
+  if (form.confirm !== form.password) errors.confirm = 'Passwords do not match.';
+  if (!accepted) errors.accepted = 'Please confirm to continue.';
+  return errors;
+}
+
 function Login() {
-  const { login } = useApp();
+  const { user, login, register } = useApp();
   const navigate = useNavigate();
-  const [params] = useSearchParams();
-  const next = params.get('next');
+  const [params, setParams] = useSearchParams();
   const signup = params.get('signup') === '1';
-  const [userId, setUserId] = useState(useApiMode ? '' : demoUser.id);
-  const [password, setPassword] = useState(useApiMode ? '' : 'demo-password');
-  const [showPassword, setShowPassword] = useState(false);
+  const next = params.get('next');
+  // only ever return to a page on this site
+  const target = next && /^\/(?!\/)/.test(next) ? next : null;
+
+  const [form, setForm] = useState(EMPTY);
+  const [remember, setRemember] = useState(true);
+  const [accepted, setAccepted] = useState(false);
+  const [show, setShow] = useState(false);
+  const [errors, setErrors] = useState({});
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  async function handleLogin(e) {
+  // already signed in: nothing to do here
+  if (user && !loading) return <Navigate to={target || (user.role === 'admin' ? '/admin' : '/')} replace />;
+
+  const set = (field) => (e) => {
+    setForm({ ...form, [field]: e.target.value });
+    setErrors({ ...errors, [field]: undefined });
+    setError('');
+  };
+
+  function switchMode(toSignup) {
+    const query = new URLSearchParams(params);
+    if (toSignup) query.set('signup', '1');
+    else query.delete('signup');
+    setParams(query, { replace: true });
+    setForm(EMPTY);
+    setErrors({});
+    setError('');
+  }
+
+  async function handleSubmit(e) {
     e.preventDefault();
+    const found = validate(form, signup, accepted);
+    setErrors(found);
+    if (Object.keys(found).length) return;
+
     setLoading(true);
     setError('');
     try {
-      const targetId = userId.trim();
-      const authedUser = await login(targetId, password);
-      if (next && next.startsWith('/giveaway/')) {
-        navigate(next);
-      } else {
-        navigate(authedUser?.role === 'admin' ? '/admin' : '/');
-      }
+      const authed = signup
+        ? await register({ name: form.name, email: form.email, phone: form.phone, password: form.password, acceptTerms: accepted })
+        : await login(form.identifier, form.password, remember);
+      navigate(target || (authed?.role === 'admin' ? '/admin' : '/'), { replace: true });
     } catch (err) {
       setError(getErrorMessage(err));
-    } finally {
       setLoading(false);
     }
   }
+
+  const field = (name, label, props) => (
+    <div className={styles.field}>
+      <label htmlFor={name}>{label}</label>
+      <input
+        id={name}
+        className={`form-control ${errors[name] ? 'is-invalid' : ''}`}
+        value={form[name]}
+        onChange={set(name)}
+        aria-invalid={Boolean(errors[name])}
+        aria-describedby={errors[name] ? `${name}-error` : undefined}
+        required
+        {...props}
+      />
+      {errors[name] && <p id={`${name}-error`} className={styles.fieldError}>{errors[name]}</p>}
+    </div>
+  );
 
   return (
     <main className="container section">
@@ -54,80 +112,75 @@ function Login() {
           <div className={styles.badge}>
             <ShieldCheck size={16} /> VELOOP Rewards Account
           </div>
-          <h1 className={styles.title}>Sign in to continue</h1>
-          {signup && (
-            <p className="alert alert-light border" role="status">
-              Creating a new account isn't available in this demo. New members register through VELOOP Rewards.
-            </p>
-          )}
+          <h1 className={styles.title}>{signup ? 'Create your account' : 'Welcome back'}</h1>
           <p className={styles.subtitle}>
-            {useApiMode
-              ? 'Enter your VELOOP Rewards member ID and password to continue.'
-              : 'Use a demo member ID below to test standard participation, low balance, or admin controls.'}
+            {signup ? 'Join VELOOP Rewards to enter giveaways.' : 'Log in with your member ID or email.'}
           </p>
 
-          {!useApiMode && (
-            <div className={styles.presets} role="group" aria-label="Demo accounts">
-              {DEMO_ACCOUNTS.map((acc) => (
-                <button
-                  key={acc.id}
-                  type="button"
-                  className={userId.trim() === acc.id ? styles.presetActive : styles.presetBtn}
-                  onClick={() => setUserId(acc.id)}
-                >
-                  {acc.label}
-                </button>
-              ))}
+          <div className={styles.modes} role="group" aria-label="Log in or create an account">
+            <button type="button" aria-pressed={!signup} onClick={() => switchMode(false)}>Log in</button>
+            <button type="button" aria-pressed={signup} onClick={() => switchMode(true)}>Create account</button>
+          </div>
+
+          <form onSubmit={handleSubmit} noValidate={signup}>
+            {signup ? (
+              <>
+                {field('name', 'Full name', { autoComplete: 'name' })}
+                {field('email', 'Email', { type: 'email', autoComplete: 'email' })}
+                {field('phone', 'Mobile number', { type: 'tel', inputMode: 'numeric', maxLength: 10, autoComplete: 'tel-national' })}
+              </>
+            ) : (
+              field('identifier', 'Member ID or email', { autoComplete: 'username' })
+            )}
+            {field('password', 'Password', { type: show ? 'text' : 'password', autoComplete: signup ? 'new-password' : 'current-password' })}
+            {signup && field('confirm', 'Confirm password', { type: show ? 'text' : 'password', autoComplete: 'new-password' })}
+
+            <div className={styles.options}>
+              <button type="button" className={styles.link} onClick={() => setShow(!show)} aria-pressed={show}>
+                {show ? <EyeOff size={15} /> : <Eye size={15} />} {show ? 'Hide password' : 'Show password'}
+              </button>
+              {!signup && <Link to="/support">Forgot password?</Link>}
             </div>
-          )}
 
-          <form onSubmit={handleLogin}>
-            <label className={styles.field}>
-              <span>Member ID</span>
+            <label className={styles.check}>
               <input
-                type="text"
-                className="form-control"
-                placeholder={useApiMode ? 'e.g. VE10025' : undefined}
-                value={userId}
-                onChange={(e) => setUserId(e.target.value)}
-                required
+                type="checkbox"
+                checked={signup ? accepted : remember}
+                onChange={(e) => (signup ? setAccepted(e.target.checked) : setRemember(e.target.checked))}
               />
+              <span>
+                {signup ? (
+                  <>I am 18 or older and accept the <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy policy</Link>.</>
+                ) : (
+                  'Keep me signed in'
+                )}
+              </span>
             </label>
+            {errors.accepted && <p className={styles.fieldError}>{errors.accepted}</p>}
 
-            <label className={styles.field}>
-              <span>Password</span>
-              <div className="input-group">
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  className="form-control"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  minLength={useApiMode ? 6 : undefined}
-                  required
-                />
-                <button
-                  type="button"
-                  className="btn btn-outline-secondary"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
-              </div>
-            </label>
-
-            {error && <p className="text-danger">{error}</p>}
+            {error && <p className="alert alert-danger py-2" role="alert">{error}</p>}
             <button type="submit" className="btn btn-green w-100" disabled={loading}>
-              {loading ? 'Signing in...' : userId.trim() ? `Sign in as ${userId.trim()}` : 'Sign in'}
+              {loading ? (signup ? 'Creating account...' : 'Logging in...') : signup ? 'Create account' : 'Log in'}
             </button>
           </form>
 
           {!useApiMode && (
-            <div className={styles.balances}>
-              <span>Starting demo balance (`VE10025`):</span>
-              <strong>
-                {demoUser.balances.VE} VEs · {demoUser.balances.SVE} SVEs · {demoUser.balances.TOKEN.toLocaleString('en-IN')} Tokens
-              </strong>
+            <div className={styles.demo}>
+              <p>Prototype: accounts are saved only in this browser. Don't use a real password.</p>
+              {!signup && (
+                <div role="group" aria-label="Fill in a demo account">
+                  <span>Try a demo account:</span>
+                  {DEMO_ACCOUNTS.map((account) => (
+                    <button
+                      key={account.id}
+                      type="button"
+                      onClick={() => { setForm({ ...EMPTY, identifier: account.id, password: DEMO_PASSWORD }); setError(''); }}
+                    >
+                      {account.label}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </div>

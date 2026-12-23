@@ -3,6 +3,9 @@ import { rateLimit, ipKeyGenerator } from 'express-rate-limit';
 const handler = (req, res) => res.status(429).json({ code: 'RATE_LIMITED' });
 const skipInTest = () => process.env.NODE_ENV === 'test';
 
+// slows down bulk sign-ups from one address
+export const registerLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 10, skip: skipInTest, handler });
+
 export const loginLimiter = rateLimit({ windowMs: 60 * 1000, limit: 10, skip: skipInTest, handler });
 
 // per user when logged in, otherwise per IP

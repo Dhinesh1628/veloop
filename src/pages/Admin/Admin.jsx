@@ -12,6 +12,7 @@ import {
   useApiMode,
 } from '../../services/api';
 import Members from './Members';
+import ScheduleNext from './ScheduleNext';
 import styles from './Admin.module.css';
 
 const NEXT_STATUS = {
@@ -272,6 +273,7 @@ function Admin() {
         )}
       </section>
 
+      {useApiMode && <ScheduleNext />}
       {useApiMode && <Members />}
 
       {useApiMode && (

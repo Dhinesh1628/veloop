@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { demoUser } from '../data/giveawayData';
 import { useData } from './DataContext';
 import * as api from '../services/api';
+import { checkCredentials, findAccount, registerAccount, WELCOME_BALANCES } from '../services/mockAuth';
 
 // User state. In mock mode it lives in localStorage, in API mode it comes from the backend.
 const AppContext = createContext(null);
@@ -23,6 +24,29 @@ const initialState = {
   claimExpired: false, // demo switch
 };
 
+// what belongs to one account, so switching accounts doesn't share a wallet or an entry
+const WALLET_KEYS = ['balances', 'joined', 'entries', 'claimed', 'claimStatus', 'claimDetails'];
+
+function startingWallet(id) {
+  const balances =
+    id === 'VE90001' ? { VE: 1000, SVE: 1000, TOKEN: 2000 } : id === 'VE10025' || id === 'VE20001' ? demoUser.balances : WELCOME_BALANCES;
+  return { balances, joined: [], entries: [], claimed: false, claimStatus: 'none', claimDetails: null };
+}
+
+function switchAccount(prev, account) {
+  const current = Object.fromEntries(WALLET_KEYS.map((key) => [key, prev[key]]));
+  const wallets = { ...prev.wallets, [prev.userId]: current };
+  return {
+    ...prev,
+    ...(wallets[account.id] || startingWallet(account.id)),
+    wallets,
+    loggedIn: true,
+    userId: account.id,
+    role: account.role,
+    lowBalance: account.id === 'VE20001',
+  };
+}
+
 function loadState() {
   try {
     const raw = localStorage.getItem('veloop-demo');
@@ -37,9 +61,12 @@ function loadState() {
             TOKEN: Number.isFinite(Number(parsed.balances.TOKEN)) ? Number(parsed.balances.TOKEN) : demoUser.balances.TOKEN,
           }
         : initialState.balances;
+    // "keep me signed in" left unticked: the session ends with the browser tab
+    const expired = parsed.sessionOnly && !sessionStorage.getItem('veloop-session');
     return {
       ...initialState,
       ...parsed,
+      loggedIn: Boolean(parsed.loggedIn) && !expired,
       balances,
       joined: Array.isArray(parsed.joined) ? parsed.joined : [],
       entries: Array.isArray(parsed.entries) ? parsed.entries : [],
@@ -66,6 +93,7 @@ function useMockState() {
   const user = state.loggedIn
     ? {
         ...demoUser,
+        name: findAccount(state.userId)?.name || demoUser.name,
         id: state.userId || demoUser.id,
         role: state.role || 'user',
         balances,
@@ -126,24 +154,19 @@ function useMockState() {
     joinPrize,
     earnBonus,
     getHistory: async () => state.entries || [],
-    login: async (inputId) => {
-      const id = inputId || demoUser.id;
-      if (id === 'VE90001') {
-        update({
-          loggedIn: true,
-          userId: 'VE90001',
-          role: 'admin',
-          lowBalance: false,
-          balances: { VE: 1000, SVE: 1000, TOKEN: 2000 },
-        });
-        return { userId: 'VE90001', role: 'admin' };
-      }
-      if (id === 'VE20001') {
-        update({ loggedIn: true, userId: 'VE20001', role: 'user', lowBalance: true });
-        return { userId: 'VE20001', role: 'user' };
-      }
-      update({ loggedIn: true, userId: 'VE10025', role: 'user', lowBalance: false });
-      return { userId: 'VE10025', role: 'user' };
+    async login(identifier, password, remember = true) {
+      await wait(500);
+      // no arguments = the Preview panel's shortcut into the demo account
+      const account = identifier ? await checkCredentials(identifier, password) : findAccount('VE10025');
+      if (!remember) sessionStorage.setItem('veloop-session', '1');
+      setState((prev) => ({ ...switchAccount(prev, account), sessionOnly: !remember }));
+      return { userId: account.id, role: account.role };
+    },
+    async register(details) {
+      await wait(700);
+      const account = await registerAccount(details);
+      setState((prev) => ({ ...switchAccount(prev, account), sessionOnly: false }));
+      return { userId: account.id, role: account.role };
     },
     logout: () => update({ loggedIn: false }),
     setStatus: (status) => update({ status, claimed: false, claimStatus: 'none', claimDetails: null }),
@@ -159,7 +182,7 @@ function useMockState() {
 }
 
 function useApiState() {
-  const { giveaway, reload } = useData();
+  const { giveaway, nextStartDate, reload } = useData();
   const [me, setMe] = useState(null);
   const endedReloadedForRef = useRef(null);
 
@@ -185,7 +208,7 @@ function useApiState() {
   }
 
   useEffect(() => {
-    if (localStorage.getItem('veloop-token')) refreshMe();
+    if (api.getToken()) refreshMe();
   }, []);
 
   const claim = me?.claim;
@@ -195,7 +218,7 @@ function useApiState() {
     user: me ? { id: me.user.userId, name: me.user.name, role: me.user.role || 'user', balances: me.user.balances } : null,
     joined: me?.joined || [],
     status: giveaway?.status || 'active', // decided by the server, not the browser
-    nextStart: giveaway?.startDate,
+    nextStart: nextStartDate,
     endDate: giveaway?.endDate,
     claimed: Boolean(claim),
     claimStatus: claim?.status || 'none',
@@ -203,9 +226,14 @@ function useApiState() {
     lowBalance: false,
     claimExpired: false, // the server enforces the real deadline
 
-    async login(userId, password) {
-      const { token } = await api.login(userId, password);
+    async register(details) {
+      const { token } = await api.register(details);
       api.setToken(token);
+      return (await refreshMe(true))?.user || null;
+    },
+    async login(userId, password, remember = true) {
+      const { token } = await api.login(userId, password);
+      api.setToken(token, remember);
       try {
         const data = await refreshMe(true);
         return data?.user || null;

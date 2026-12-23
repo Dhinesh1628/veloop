@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import Countdown from '../Countdown/Countdown';
 import NotifyButton from '../NotifyButton/NotifyButton';
 import { useApp } from '../../context/AppContext';
+import { useData } from '../../context/DataContext';
 import { useApiMode } from '../../services/api';
 import styles from './Hero.module.css';
 
@@ -14,6 +15,7 @@ const copy = {
 // One banner that fits the first screen: message, actions, countdown and the prize line-up.
 function Hero({ giveaway, prizes }) {
   const { status, nextStart, setStatus, user, joined } = useApp();
+  const { reload } = useData();
   const [title, text] = copy[status];
   const lineup = prizes.slice(0, 4);
 
@@ -42,14 +44,14 @@ function Hero({ giveaway, prizes }) {
         <a href="#how-it-works" className="btn btn-outline-green">How it works</a>
       </div>
 
-      {/* the server doesn't schedule the next giveaway yet, so API mode shows no date after results */}
-      {!(status === 'ended' && useApiMode) && (
+      {/* after results, a date is shown only once the next giveaway is scheduled */}
+      {(status === 'active' || nextStart) && (
         <div className={styles.timer}>
           <span>{status === 'active' ? 'Entries close in' : 'Next giveaway starts in'}</span>
           <Countdown
             inline
             endDate={status === 'active' ? giveaway.endDate : nextStart}
-            onEnd={status === 'active' ? () => setStatus('ended') : undefined}
+            onEnd={status === 'active' ? () => setStatus('ended') : useApiMode ? reload : undefined}
           />
         </div>
       )}

@@ -7,7 +7,8 @@ const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.MODE === 'api' 
 export const useApiMode = Boolean(API_URL);
 
 const errorMessages = {
-  INVALID_CREDENTIALS: 'Wrong member ID or password.',
+  INVALID_CREDENTIALS: 'Wrong member ID, email or password.',
+  EMAIL_TAKEN: 'An account with this email already exists. Log in instead.',
   LOGIN_REQUIRED: 'Please log in first.',
   GIVEAWAY_NOT_FOUND: 'This giveaway could not be found.',
   GIVEAWAY_NOT_ACTIVE: 'This giveaway has not started yet.',
@@ -22,6 +23,8 @@ const errorMessages = {
   SUSPICIOUS_ACTIVITY: 'Too many attempts from this device or network. Please try again later.',
   ACCOUNT_BLOCKED: 'Your account is blocked from giveaways. Contact VELOOP support.',
   CANNOT_BLOCK_ADMIN: 'Admin accounts cannot be blocked.',
+  NEXT_ALREADY_SCHEDULED: 'The next giveaway is already scheduled.',
+  START_TOO_EARLY: 'Start at least 7 days after this giveaway closes, so winners can claim.',
   ADMIN_REQUIRED: 'Admin access is required for this action.',
   INVALID_TOKEN: 'Your session is invalid. Please log in again.',
   TOKEN_EXPIRED: 'Your session has expired. Please log in again.',
@@ -36,13 +39,14 @@ export function getErrorMessage(error) {
   return errorMessages[error?.code] || 'Something went wrong. Please try again.';
 }
 
-function getToken() {
-  return localStorage.getItem('veloop-token');
+export function getToken() {
+  return localStorage.getItem('veloop-token') || sessionStorage.getItem('veloop-token');
 }
 
-export function setToken(token) {
-  if (token) localStorage.setItem('veloop-token', token);
-  else localStorage.removeItem('veloop-token');
+export function setToken(token, remember = true) {
+  localStorage.removeItem('veloop-token');
+  sessionStorage.removeItem('veloop-token');
+  if (token) (remember ? localStorage : sessionStorage).setItem('veloop-token', token);
 }
 
 async function request(path, options = {}) {
@@ -81,7 +85,8 @@ export async function getGiveawayData() {
     };
   }
 
-  const { giveaway, prizes } = await request('/api/giveaways/current');
+  const { giveaway, prizes, nextStartDate } = await request('/api/giveaways/current');
+  if (!giveaway) return { giveaway: null, prizes: [], currentWinners: {}, previousWinners: [], nextStartDate };
   const [winners, previous] = await Promise.all([
     request(`/api/giveaways/${giveaway.id}/winners`),
     request('/api/giveaways/previous'),
@@ -91,13 +96,18 @@ export async function getGiveawayData() {
     prizes,
     currentWinners: winners.winners, // {} until the giveaway has ended
     previousWinners: previous.winners,
+    nextStartDate,
   };
 }
 
 // ---- user (API mode only, mock mode keeps this in AppContext) ----
 
 export function login(userId, password) {
-  return request('/api/auth/login', { method: 'POST', body: JSON.stringify({ userId, password }) });
+  return request('/api/auth/login', { method: 'POST', body: JSON.stringify({ userId: userId.trim(), password }) });
+}
+
+export function register(details) {
+  return request('/api/auth/register', { method: 'POST', body: JSON.stringify(details) });
 }
 
 export function getMe() {
@@ -179,4 +189,8 @@ export async function downloadClaimsCsv() {
   link.download = 'claims.csv';
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function scheduleGiveawayAdmin(details) {
+  return request('/api/admin/giveaways', { method: 'POST', body: JSON.stringify(details) });
 }

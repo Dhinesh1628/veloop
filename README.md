@@ -12,7 +12,9 @@ A giveaway section for VELOOP Rewards: members spend VEs, SVEs or Tokens to ente
 - One entry per account per giveaway, enforced by a database index
 - Current and previous winners with masked IDs, winner claim form with deadline and status
 - Ways to earn, Terms, Privacy and Support pages
-- Admin dashboard: claims, CSV export, block members, end a giveaway, select winners
+- Sign up and log in (member ID or email), "keep me signed in", lockout after repeated wrong passwords. Without the backend, accounts stay in the browser and are for demonstration only. New accounts get a demo welcome balance
+- Admin dashboard: claims, CSV export, block members, end a giveaway, select winners, schedule the next one
+- Themed loader with card skeletons, and an empty state when no giveaway is running
 
 ## Giveaway states
 
@@ -22,7 +24,7 @@ A giveaway section for VELOOP Rewards: members spend VEs, SVEs or Tokens to ente
 | Active | Countdown, "Join Now", winners tab says the giveaway is live |
 | Ended | "Selecting winners..." reveal, winners, claim button for winners |
 
-In API mode the server clock decides the state.
+In API mode the server clock decides the state. An admin schedules the next giveaway (at least 7 days after the current one closes, so winners can claim); it becomes current when its start time arrives, and the old one is then `archived`.
 
 ## Winners and claims
 
@@ -55,7 +57,7 @@ npm run dev:memory        # add -- --ended to start with results out
 npm run dev:api           # second terminal, project root
 ```
 
-Demo member IDs: `VE10025` (normal), `VE20001` (low balance), `VE90001` (admin), password `demo1234`.
+Demo member IDs (both modes): `VE10025` (normal), `VE20001` (low balance), `VE90001` (admin), password `demo1234`.
 
 With a real MongoDB (Atlas or a replica set), copy `backend/.env.example` to `backend/.env`, then run `npm run seed` and `npm run dev` in `backend`. The one-entry index changed from per prize to per giveaway: an existing database needs its `participations` indexes rebuilt (the seed script does this but erases data).
 
@@ -100,7 +102,53 @@ Checked at 320, 768, 1024, 1440 and 1920px. Statistics go to two columns and the
 
 ## Screenshots and live demo
 
-Not added yet. The project is not deployed.
+Live demo (sample data, no backend): https://veloop-chi.vercel.app/
+
+The screenshots are from the sample-data build. The backend is not deployed yet.
+
+### Desktop
+
+![Desktop](screenshots/desktop.jpg)
+
+### Tablet
+
+![Tablet](screenshots/tablet.jpg)
+
+### Mobile
+
+![Mobile](screenshots/mobile.jpg)
+
+### Active giveaway
+
+![Active giveaway](screenshots/active-giveaway.jpg)
+
+### Ended giveaway
+
+![Ended giveaway](screenshots/ended-giveaway.jpg)
+
+### Upcoming giveaway
+
+![Upcoming giveaway](screenshots/upcoming-giveaway.jpg)
+
+### Winners tab
+
+![Winners tab](screenshots/winners-tab.jpg)
+
+### Previous winners
+
+![Previous winners](screenshots/previous-winners.jpg)
+
+### Winner claim form
+
+![Winner claim form](screenshots/winner-claim-modal.jpg)
+
+### Gift card claim form
+
+![Gift card claim form](screenshots/gift-card-claim-modal.jpg)
+
+### Non-winner
+
+![Non-winner](screenshots/non-winner.jpg)
 
 ## Before launch
 
@@ -109,7 +157,7 @@ Not added yet. The project is not deployed.
 - Confirm the prize colour and model match the artwork (the iPhone art is purple, the description says Natural Titanium)
 - Real VELOOP login and wallet, and no seeded demo accounts
 - Email reminders for "Notify Me"
-- Deploy frontend, backend and MongoDB Atlas
+- Deploy the backend with MongoDB Atlas and point the live site at it
 
 ## Progress
 
@@ -133,4 +181,4 @@ Not added yet. The project is not deployed.
 | 16 | Password login (scrypt hashes), same error for a wrong ID and a wrong password |
 | 17 | Block/unblock members from the admin dashboard; blocked members can't join or claim; actions are audit logged |
 | 18 | CSV export of prize claims for fulfilment (admin only, formula-safe), proxy fix so the fraud check sees real visitor IPs on Render, 24 API tests |
-
+| Final | Scheduling the next giveaway, empty state, card skeletons, archived status, previous-winners fix, screenshots, 39 API tests |

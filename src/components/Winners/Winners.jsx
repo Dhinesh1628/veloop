@@ -147,12 +147,10 @@ function PreviousWinners() {
 
   // once the next giveaway is announced, this month's winners move here
   if (status === 'upcoming') {
-    const archived = prizes.filter((p) => currentWinners[p.id]?.length).map((p) => ({
-      userId: currentWinners[p.id][0],
-      prize: p.name,
-      giveaway: giveaway.title,
-      date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
-    }));
+    const date = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    const archived = prizes.flatMap((p) =>
+      (currentWinners[p.id] || []).map((userId) => ({ userId, prize: p.name, giveaway: giveaway.title, date })),
+    );
     list = [...archived, ...previousWinners];
   }
 

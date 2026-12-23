@@ -473,3 +473,74 @@ test('the device identifier is stored only as a hash', async () => {
   const logs = await mongoose.model('AuditLog').find({ action: 'JOIN_GIVEAWAY' });
   assert.match(logs[0].deviceId, /^[a-f0-9]{64}$/);
 });
+
+const newMember = { name: 'Test Member', email: 'test.member@example.com', phone: '9876543210', password: 'testpass123', acceptTerms: true };
+
+test('a new member can register, log in by email, and cannot choose role or balance', async () => {
+  const created = await call('POST', '/auth/register', { body: { ...newMember, role: 'admin', balances: { VE: 999999 } } });
+  assert.equal(created.status, 201);
+  const me = await call('GET', '/me', { token: created.body.token });
+  assert.equal(me.body.user.role, 'user');
+  assert.equal(me.body.user.balances.VE, 500);
+  const login = await call('POST', '/auth/login', { body: { userId: 'Test.Member@example.com', password: 'testpass123' } });
+  assert.equal(login.status, 200);
+});
+
+test('registration rejects a duplicate email and weak details', async () => {
+  await call('POST', '/auth/register', { body: newMember });
+  const again = await call('POST', '/auth/register', { body: newMember });
+  assert.equal(again.body.code, 'EMAIL_TAKEN');
+  const weak = await call('POST', '/auth/register', { body: { ...newMember, email: 'x@y.in', password: 'short', acceptTerms: false } });
+  assert.equal(weak.status, 422);
+  assert.deepEqual(weak.body.details.fields, ['password', 'acceptTerms']);
+});
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const schedule = (token, daysAhead) =>
+  call('POST', '/admin/giveaways', {
+    token,
+    body: { title: 'January Giveaway', startAt: new Date(Date.now() + daysAhead * DAY_MS), durationDays: 14 },
+  });
+
+test('an admin can schedule the next giveaway, and only its start date is public', async () => {
+  const admin = await loginAs('VE90001');
+  assert.equal((await schedule(await loginAs('VE10025'), 30)).status, 403);
+  assert.equal((await call('GET', '/giveaways/current')).body.nextStartDate, null);
+
+  const created = await schedule(admin, 30);
+  assert.equal(created.status, 201);
+  const current = await call('GET', '/giveaways/current');
+  assert.equal(current.body.giveaway.id, 'GW-2026-12');
+  assert.ok(current.body.nextStartDate);
+  assert.equal((await call('GET', `/giveaways/${created.body.id}`)).status, 404);
+  assert.equal((await schedule(admin, 60)).body.code, 'NEXT_ALREADY_SCHEDULED');
+});
+
+test('the next giveaway cannot start inside the claim window', async () => {
+  const res = await schedule(await loginAs('VE90001'), 15);
+  assert.equal(res.status, 400);
+  assert.equal(res.body.code, 'START_TOO_EARLY');
+});
+
+test('a new giveaway takes over, and members can enter it again', async () => {
+  const token = await loginAs('VE10025');
+  const join = (id) => call('POST', `/giveaways/${id}/join`, { token, body: { prizeId: 'PRIZE-005' } });
+  assert.equal((await join('GW-2026-12')).status, 201);
+
+  const { body } = await schedule(await loginAs('VE90001'), 30);
+  await Giveaway.updateOne({ giveawayId: 'GW-2026-12' }, { endAt: new Date(Date.now() - 9 * DAY_MS) });
+  await Giveaway.updateOne({ giveawayId: body.id }, { startAt: new Date(Date.now() - 1000) });
+
+  assert.equal((await call('GET', '/giveaways/current')).body.giveaway.id, body.id);
+  assert.equal((await call('GET', '/giveaways/GW-2026-12')).body.giveaway.status, 'archived');
+  assert.equal((await join('GW-2026-12')).body.code, 'GIVEAWAY_ENDED');
+  assert.equal((await join(body.id)).status, 201);
+});
+
+test('with no giveaway at all, the current endpoint answers with an empty result', async () => {
+  await Giveaway.deleteMany({});
+  const res = await call('GET', '/giveaways/current');
+  assert.equal(res.status, 200);
+  assert.equal(res.body.giveaway, null);
+  assert.deepEqual(res.body.prizes, []);
+});

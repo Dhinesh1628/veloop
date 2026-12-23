@@ -7,7 +7,7 @@ import User from '../models/User.js';
 import { ApiError, formatGiveaway } from '../utils/helpers.js';
 import { selectWinners } from '../utils/selectWinners.js';
 import { toCsv } from '../utils/csv.js';
-import { findCurrentGiveaway } from './giveawayController.js';
+import { findCurrentGiveaway, findNextGiveaway } from './giveawayController.js';
 
 const VALID_CLAIM_STATUSES = ['submitted', 'processing', 'delivered'];
 
@@ -172,4 +172,41 @@ export async function exportClaims(req, res) {
   res.set('Cache-Control', 'no-store');
   res.attachment(`claims-${giveaway.giveawayId}.csv`);
   res.send(toCsv(['memberId', 'prize', 'status', ...fields], rows));
+}
+
+const DAY = 24 * 60 * 60 * 1000;
+// winners have 7 days to claim, so the next giveaway must not replace this one before then
+const CLAIM_DAYS = 7;
+
+// POST /api/admin/giveaways   body: { title, startAt, durationDays }
+// Schedules the next giveaway with the same prizes as the latest one.
+export async function scheduleGiveaway(req, res) {
+  const title = typeof req.body?.title === 'string' ? req.body.title.trim() : '';
+  const startAt = new Date(req.body?.startAt);
+  const days = req.body?.durationDays;
+  if (title.length < 3 || title.length > 80 || !Number.isInteger(days) || days < 1 || days > 60 || Number.isNaN(startAt.getTime())) {
+    throw new ApiError(400, 'VALIDATION_ERROR');
+  }
+
+  if (await findNextGiveaway()) throw new ApiError(409, 'NEXT_ALREADY_SCHEDULED');
+  const current = await findCurrentGiveaway();
+  if (!current) throw new ApiError(404, 'GIVEAWAY_NOT_FOUND');
+  const earliest = Math.max(current.endAt.getTime() + CLAIM_DAYS * DAY, Date.now());
+  if (startAt.getTime() < earliest) throw new ApiError(400, 'START_TOO_EARLY', { earliest: new Date(earliest) });
+
+  const base = `GW-${startAt.toISOString().slice(0, 7)}`;
+  const taken = await Giveaway.countDocuments({ giveawayId: { $regex: '^' + base } });
+  const giveaway = await Giveaway.create({
+    giveawayId: taken ? `${base}-${taken + 1}` : base,
+    title,
+    startAt,
+    endAt: new Date(startAt.getTime() + days * DAY),
+    prizes: current.prizes.map((p) => {
+      const { _id, participants: _count, ...prize } = p.toObject();
+      return prize;
+    }),
+  });
+
+  await AuditLog.create({ action: 'GIVEAWAY_SCHEDULED', user: req.user._id, giveaway: giveaway._id, result: giveaway.giveawayId, ip: req.ip });
+  res.status(201).json({ id: giveaway.giveawayId, title, startDate: giveaway.startAt, endDate: giveaway.endAt });
 }

@@ -16,7 +16,7 @@ const PAGES = {
   privacy: {
     title: 'Privacy',
     body: [
-      ['What is collected', 'Member ID, entries, a hashed device identifier and IP address for fraud prevention.'],
+      ['What is collected', 'Name, email, phone number, member ID, entries, a hashed device identifier and IP address.'],
       ['Claim details', 'Name, phone and address, or email, only from winners and only to deliver the prize.'],
       ['What is public', 'Masked member IDs of winners.'],
       ['Retention and requests', 'Placeholder: retention period and how to ask for deletion.'],
