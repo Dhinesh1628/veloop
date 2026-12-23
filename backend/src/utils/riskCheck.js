@@ -1,6 +1,19 @@
 import AuditLog from '../models/AuditLog.js';
+import FraudEvent from '../models/FraudEvent.js';
+import User from '../models/User.js';
 
 const WINDOW_MS = 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// Account age and history raise the score, but never enough to block on their own.
+async function accountRisk(userId) {
+  const [user, pastBlock] = await Promise.all([
+    User.findById(userId).select('createdAt'),
+    FraudEvent.exists({ user: userId, action: 'BLOCKED', createdAt: { $gte: new Date(Date.now() - 30 * DAY_MS) } }),
+  ]);
+  const isNew = user?.createdAt && Date.now() - user.createdAt.getTime() < DAY_MS;
+  return (isNew ? 15 : 0) + (pastBlock ? 25 : 0);
+}
 
 // Checks recent join attempts from the same device or IP to flag rapid multi-account bursts.
 export async function evaluateJoinRisk({ userId, giveawayId, ip, deviceId }) {
@@ -51,7 +64,7 @@ export async function evaluateJoinRisk({ userId, giveawayId, ip, deviceId }) {
     riskScore += 15;
   }
 
-  riskScore = Math.min(100, riskScore);
+  riskScore = Math.min(100, riskScore + (await accountRisk(userId)));
   const riskLevel = riskScore >= 80 ? 'CRITICAL' : riskScore >= 60 ? 'HIGH' : riskScore >= 30 ? 'MEDIUM' : 'LOW';
   return { riskScore, riskLevel, blocked: riskScore >= 80 };
 }

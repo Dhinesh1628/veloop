@@ -108,7 +108,7 @@ Browser (React) → REST API (Express) → MongoDB. The API decides fees, curren
 
 A join checks login, status, prize, existing entry and risk, then deducts the fee, writes the transaction (with balance before and after) and the entry in one MongoDB transaction. A unique index allows one entry per member per giveaway, and an idempotency key makes retries safe.
 
-Risk scores are classed LOW (0–29), MEDIUM (30–59), HIGH (60–79) and CRITICAL (80–100). Only CRITICAL is blocked; MEDIUM and above is recorded as a fraud event. A shared IP alone does not block a member. Device identifiers are stored only as keyed hashes.
+Risk scores are classed LOW (0–29), MEDIUM (30–59), HIGH (60–79) and CRITICAL (80–100). Only CRITICAL is blocked; MEDIUM and above is recorded as a fraud event. An account less than a day old adds 15 and a block in the last 30 days adds 25. A shared IP alone does not block a member. Device identifiers are stored only as keyed hashes.
 
 ## Environment variables
 
@@ -129,7 +129,7 @@ Frontend: Vercel (`vercel.json`). Backend: Render (`render.yaml`) with MongoDB A
 
 - The login and wallet are stand-ins; the VELOOP ones are not connected
 - The backend is not deployed, so the live site runs on sample data
-- Fraud checks use device, IP and request timing only, not account age or history
+- Fraud checks use device, IP, request timing, account age and past blocks; the thresholds are untuned
 - No entry reversal screen, and no email notifications
 - The logo is a generated placeholder, not an official VELOOP asset
 
@@ -238,4 +238,4 @@ Screenshots of join, insufficient balance and claim status come from a local run
 | 16 | Password login (scrypt hashes), same error for a wrong ID and a wrong password |
 | 17 | Block/unblock members from the admin dashboard; blocked members can't join or claim; actions are audit logged |
 | 18 | CSV export of prize claims for fulfilment (admin only, formula-safe), proxy fix so the fraud check sees real visitor IPs on Render, 24 API tests |
-| Final | Scheduling the next giveaway, empty state, card skeletons, archived status, previous-winners fix, screenshots, 41 API tests |
+| Final | Scheduling the next giveaway, empty state, card skeletons, archived status, previous-winners fix, screenshots, 42 API tests |

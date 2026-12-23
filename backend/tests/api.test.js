@@ -566,3 +566,21 @@ test('a Token prize takes Tokens only', async () => {
   assert.equal(await balance('VE10025', 'VE'), 850);
   assert.equal(await balance('VE10025', 'SVE'), 1200);
 });
+
+test('account age and past blocks raise the risk score without blocking alone', async () => {
+  const { evaluateJoinRisk } = await import('../src/utils/riskCheck.js');
+  const FraudEvent = mongoose.model('FraudEvent');
+  const user = await User.findOne({ userId: 'VE10025' });
+  const input = { userId: user._id, giveawayId: new mongoose.Types.ObjectId(), ip: '203.0.113.9', deviceId: 'fresh' };
+
+  await User.collection.updateOne({ _id: user._id }, { $set: { createdAt: new Date(Date.now() - 90 * 86400000) } });
+  assert.equal((await evaluateJoinRisk(input)).riskScore, 10);
+
+  await User.collection.updateOne({ _id: user._id }, { $set: { createdAt: new Date() } });
+  assert.equal((await evaluateJoinRisk(input)).riskScore, 25);
+
+  await FraudEvent.create({ user: user._id, giveaway: input.giveawayId, action: 'BLOCKED', riskScore: 90, riskLevel: 'CRITICAL' });
+  const result = await evaluateJoinRisk(input);
+  assert.equal(result.riskScore, 50);
+  assert.equal(result.blocked, false);
+});

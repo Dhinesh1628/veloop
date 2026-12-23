@@ -57,8 +57,8 @@ function GiveawayDetail() {
         </div>
       )}
 
-      <div className="row g-4 mt-1">
-        <div className="col-md-6">
+      <div className={styles.layout}>
+        <div className={styles.media}>
           <div className={styles.imageBox}>
             <span className={styles.position}>{prize.position}</span>
             <img src={prize.image} alt={prize.name} />
@@ -66,7 +66,7 @@ function GiveawayDetail() {
           <p className={styles.small}>Image is for illustration. The colour and model shown may differ.</p>
         </div>
 
-        <div className="col-md-6">
+        <div className={styles.panel}>
           <p className={styles.giveawayName}>Exclusive giveaway · {STATUS_LABEL[status]}</p>
           <h1 className={styles.title}>Win {prize.name}</h1>
           <p className={styles.description}>{prize.description}</p>
@@ -93,56 +93,58 @@ function GiveawayDetail() {
             <JoinBox key={prize.id} prize={prize} />
           </div>
         </div>
+
+        <div className={styles.content}>
+          <section className={styles.block} aria-labelledby="how-this">
+            <h2 id="how-this">How this giveaway works</h2>
+            <ol className={styles.timeline}>
+              {detailSteps.map((step, i) => (
+                <li key={step}><span>{String(i + 1).padStart(2, '0')}</span>{step}</li>
+              ))}
+            </ol>
+          </section>
+
+          <section className={styles.block} aria-labelledby="about-prize">
+            <h2 id="about-prize">About the prize</h2>
+            <p>{prize.description}</p>
+            <p>
+              {prize.winnerCount} {prize.winnerCount === 1 ? 'winner' : 'winners'}.{' '}
+              {prize.type === 'physical'
+                ? 'Delivered to the address the winner submits.'
+                : 'Sent to the email address the winner submits.'}
+            </p>
+            {prize.highlights?.length > 0 && (
+              <ul className={styles.highlights}>
+                {prize.highlights.map((item) => (
+                  <li key={item}><Check size={16} /> {item}</li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section id="terms" className={styles.block} aria-labelledby="terms-title">
+            <h2 id="terms-title">Terms & Conditions</h2>
+            <p className={styles.small}>{DRAFT_NOTE}</p>
+            <dl className={styles.terms}>
+              {termsFor(prize, giveaway, fee).map(([term, text]) => (
+                <div key={term}><dt>{term}</dt><dd>{text}</dd></div>
+              ))}
+            </dl>
+          </section>
+
+          <details className={`${styles.block} ${styles.info}`}>
+            <summary>Important information</summary>
+            <p>Please review the giveaway rules and participation requirements carefully before joining.</p>
+            <ul>
+              <li>Entry: {fee}, one entry per account per giveaway.</li>
+              <li>Winners: {prize.winnerCount}, chosen at random after closing.</li>
+              <li>Claim within {CLAIM_DAYS} days with the requested details.</li>
+              <li>Accounts must be verified. Multiple or fake accounts are blocked.</li>
+              <li>VELOOP platform rules apply. This giveaway is not sponsored by or affiliated with Apple or Amazon.</li>
+            </ul>
+          </details>
+        </div>
       </div>
-
-      <section className={styles.block} aria-labelledby="how-this">
-        <h2 id="how-this">How this giveaway works</h2>
-        <ol className={styles.timeline}>
-          {detailSteps.map((step, i) => (
-            <li key={step}><span>{String(i + 1).padStart(2, '0')}</span>{step}</li>
-          ))}
-        </ol>
-      </section>
-
-      <section className={styles.block} aria-labelledby="about-prize">
-        <h2 id="about-prize">About the prize</h2>
-        <p>{prize.description}</p>
-        <p>
-          {prize.winnerCount} {prize.winnerCount === 1 ? 'winner' : 'winners'}.{' '}
-          {prize.type === 'physical'
-            ? 'Delivered to the address the winner submits.'
-            : 'Sent to the email address the winner submits.'}
-        </p>
-        {prize.highlights?.length > 0 && (
-          <ul className={styles.highlights}>
-            {prize.highlights.map((item) => (
-              <li key={item}><Check size={16} /> {item}</li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section id="terms" className={styles.block} aria-labelledby="terms-title">
-        <h2 id="terms-title">Terms & Conditions</h2>
-        <p className={styles.small}>{DRAFT_NOTE}</p>
-        <dl className={styles.terms}>
-          {termsFor(prize, giveaway, fee).map(([term, text]) => (
-            <div key={term}><dt>{term}</dt><dd>{text}</dd></div>
-          ))}
-        </dl>
-      </section>
-
-      <details className={`${styles.block} ${styles.info}`}>
-        <summary>Important information</summary>
-        <p>Please review the giveaway rules and participation requirements carefully before joining.</p>
-        <ul>
-          <li>Entry: {fee}, one entry per account per giveaway.</li>
-          <li>Winners: {prize.winnerCount}, chosen at random after closing.</li>
-          <li>Claim within {CLAIM_DAYS} days with the requested details.</li>
-          <li>Accounts must be verified. Multiple or fake accounts are blocked.</li>
-          <li>VELOOP platform rules apply. This giveaway is not sponsored by or affiliated with Apple or Amazon.</li>
-        </ul>
-      </details>
     </main>
   );
 }

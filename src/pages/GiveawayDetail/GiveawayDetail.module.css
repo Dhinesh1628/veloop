@@ -129,9 +129,6 @@
 
 .back { min-height: var(--control); }
 .imageBox:hover img { transform: scale(1.04); }
-@media (min-width: 768px) {
-  .imageBox { position: sticky; top: 88px; }
-}
 @media (max-width: 575px) { .imageBox img { inset: 24px; width: calc(100% - 48px); height: calc(100% - 48px); } }
 
 .title { font-size: clamp(30px, 4vw, 46px); letter-spacing: -0.032em; text-wrap: balance; }
@@ -168,4 +165,20 @@
     font-size: 14px;
   }
   :global(body:has([data-sticky-cta]) footer) { padding-bottom: 96px; }
+}
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 8px; }
+.content > :first-child { margin-top: 24px; }
+@media (min-width: 768px) {
+  .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; align-items: start; }
+  .media { grid-column: 1; grid-row: 1; }
+  .panel { grid-column: 2; grid-row: 1 / span 2; }
+  .content { grid-column: 1; grid-row: 2; }
+  .content .terms div { grid-template-columns: 1fr; gap: 2px; }
+}
+/* only when the whole panel fits on screen, so the join button is never cut off */
+@media (min-width: 992px) and (min-height: 860px) {
+  .panel { position: sticky; top: 76px; }
+  .panel .details { margin: 16px 0; }
+  .panel .details td { padding: 9px 0; }
 }
