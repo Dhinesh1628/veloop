@@ -139,21 +139,21 @@ Risk scores are classed LOW (0–29), MEDIUM (30–59), HIGH (60–79) and CRITI
 
 ## Deployment
 
-Frontend: Vercel (`vercel.json`). Backend: Render (`render.yaml`) with MongoDB Atlas, then set `VITE_API_URL` on Vercel and redeploy. `npm run seed` erases the database before filling it.
+Frontend and backend are two Vercel projects from this repo (the backend one has root directory `backend` and needs `MONGO_URI`, `JWT_SECRET`, `CLIENT_URL` and `TRUST_PROXY=1`), with MongoDB Atlas. `.env.production` holds the backend's public address. `npm run seed` erases the database before filling it; set `ADMIN_PASSWORD` when seeding a deployed database. `render.yaml` remains as an alternative host for the backend.
 
 ## Known limitations
 
 - The login and wallet are stand-ins; the VELOOP ones are not connected
-- The backend is not deployed, so the live site runs on sample data
+- On Vercel, rate limits are counted per server instance, and the first request after a quiet spell can take several seconds
 - Fraud checks use device, IP, request timing, account age and past blocks; the thresholds are untuned
 - No entry reversal screen, and no email notifications
 - The logo is a generated placeholder, not an official VELOOP asset
 
 ## Screenshots and live demo
 
-Live demo (sample data, no backend): https://veloop-chi.vercel.app/
+Live demo: https://veloop-chi.vercel.app/ (backend: https://veloop-api.vercel.app/api/health). Customer accounts `VE10025` and `VE20001` use `demo1234`; the deployed admin account has its own password.
 
-Screenshots of join, insufficient balance and claim status come from a local run with the backend; the rest use sample data. The backend is not deployed yet.
+The screenshots were taken before the deployment and the separate portals, some with sample data.
 
 ### Desktop
 
@@ -230,7 +230,6 @@ Screenshots of join, insufficient balance and claim status come from a local run
 - Confirm the prize colour and model match the artwork (the iPhone art is purple, the description says Natural Titanium)
 - Real VELOOP login and wallet, and no seeded demo accounts
 - Email reminders for "Notify Me"
-- Deploy the backend with MongoDB Atlas and point the live site at it
 
 ## Progress
 
