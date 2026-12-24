@@ -53,6 +53,7 @@ function History({ extra }) {
           <div>
             <strong>{e.prizeName}</strong>
             <span>{e.giveawayTitle} · {new Date(e.createdAt).toLocaleDateString('en-IN', { dateStyle: 'medium' })}</span>
+            {e.ticket && <span style={{ overflowWrap: 'anywhere' }}>Ticket {e.ticket} · <Link to={`/draw/${e.giveawayId}`}>Check the draw</Link></span>}
           </div>
           <div className={styles.right}>
             <strong>-{formatFee(e.amount, e.currency)}</strong>

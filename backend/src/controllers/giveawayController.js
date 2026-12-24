@@ -4,6 +4,7 @@ import EntryTransaction from '../models/EntryTransaction.js';
 import Winner from '../models/Winner.js';
 import PrizeClaim from '../models/PrizeClaim.js';
 import { ApiError, formatGiveaway, formatPrize, maskUserId } from '../utils/helpers.js';
+import { ensureSeed } from '../utils/draw.js';
 
 // drafts stay private, and only published winners are shown
 const LIVE = { published: { $ne: false } };
@@ -27,6 +28,8 @@ async function findGiveaway(giveawayId) {
 // GET /api/giveaways/current
 export async function getCurrent(req, res) {
   const [giveaway, next] = await Promise.all([findCurrentGiveaway(), findNextGiveaway()]);
+  // publish the draw fingerprint as soon as people can see an open giveaway
+  if (giveaway?.getStatus() === 'active') await ensureSeed(giveaway);
   // only the date of the next one is public, its prizes stay private until it starts
   res.json({
     giveaway: giveaway ? formatGiveaway(giveaway) : null,
@@ -115,11 +118,15 @@ export async function getMyHistory(req, res) {
     .populate('giveaway', 'giveawayId title prizes')
     .sort({ createdAt: -1 })
     .limit(30);
+  // the ticket number is what the public draw record lists
+  const mine = await Participation.find({ user: req.user._id }, 'giveaway');
+  const ticketFor = (id) => mine.find((p) => String(p.giveaway) === String(id))?.id || null;
 
   const entries = txs.map((tx) => {
     const prize = tx.giveaway?.prizes?.find((p) => p.prizeId === tx.prizeId);
     return {
       id: tx.id,
+      ticket: ticketFor(tx.giveaway?._id),
       giveawayId: tx.giveaway?.giveawayId || null,
       giveawayTitle: tx.giveaway?.title || 'Giveaway',
       prizeId: tx.prizeId,

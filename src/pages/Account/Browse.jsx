@@ -41,7 +41,7 @@ export function WinnersPage() {
   return (
     <main>
       <div className="pt-4"><ClaimForm /></div>
-      <Winners />
+      <Winners heading="h1" />
     </main>
   );
 }

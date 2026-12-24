@@ -10,6 +10,7 @@ import NotFound from './pages/NotFound/NotFound';
 import Login from './pages/Login/Login';
 import Earn from './pages/Earn/Earn';
 import Info from './pages/Info/Info';
+import Draw from './pages/Draw/Draw';
 import DemoBar from './components/DemoBar/DemoBar';
 import { LoadingPage, ErrorPage } from './components/PageState/PageState';
 import { useData } from './context/DataContext';
@@ -77,6 +78,7 @@ function App() {
         <Route path="/profile" element={<Profile />} />
         <Route path="/my-participations" element={<MyParticipations />} />
         <Route path="/login" element={<Login key="member" />} />
+        <Route path="/draw/:id" element={<Draw />} />
         <Route path="/earn" element={<Earn />} />
         <Route path="/terms" element={<Info key="terms" page="terms" />} />
         <Route path="/privacy" element={<Info key="privacy" page="privacy" />} />

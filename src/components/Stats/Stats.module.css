@@ -11,9 +11,9 @@
 }
 
 /* lime band under the hero */
-.band { background: #c8f135; color: #0a0a0a; }
+.band { background: #12121a; border-block: 1px solid #24242f; color: var(--text); }
 .band .grid { padding: 24px 0; text-align: center; }
 .band .grid div, .band .grid div:first-child { padding: 4px 12px; border-left: 0; }
-.band .grid dd { font-weight: 900; }
-.band .grid dt { color: #0a0a0a; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
-.band .note { color: #0a0a0a; text-align: center; padding-bottom: 14px; }
+.band .grid dd { font-weight: 700; }
+.band .grid dt { color: var(--muted); font-size: 13px; font-weight: 500; }
+.band .note { color: var(--muted); text-align: center; padding-bottom: 14px; }

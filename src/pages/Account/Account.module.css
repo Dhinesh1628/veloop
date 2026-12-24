@@ -2,7 +2,7 @@
 .page h1 { margin-bottom: 20px; font-size: clamp(30px, 4vw, 40px); }
 .page h2 { margin: 32px 0 12px; font-size: 20px; }
 .balances { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 16px; }
-.balances div { padding: 18px; border: 1px solid var(--border); border-radius: 2px; }
+.balances div { padding: 18px; border: 1px solid var(--border); border-radius: 10px; }
 .balances dt { font-size: 13px; font-weight: 400; color: var(--muted); }
 .balances dd { margin: 0; font-size: clamp(20px, 4vw, 30px); font-weight: 600; font-variant-numeric: tabular-nums; }
 .list { margin: 0; padding: 0; border-top: 1px solid var(--border); list-style: none; }

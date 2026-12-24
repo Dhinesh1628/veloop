@@ -166,6 +166,10 @@ export function adminRequest(path, method = 'GET', body) {
   return request(`/api/admin${path}`, { method, body: body ? JSON.stringify(body) : undefined });
 }
 
+export function getDraw(id) {
+  return request(`/api/giveaways/${id}/draw`);
+}
+
 export function getPublicGiveaways() {
   return request('/api/giveaways');
 }

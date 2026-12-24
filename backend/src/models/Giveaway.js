@@ -24,6 +24,10 @@ const giveawaySchema = new mongoose.Schema(
     prizes: [prizeSchema],
     // drafts are invisible to customers until an admin publishes them
     published: { type: Boolean, default: true },
+    // see utils/draw.js. The seed is never returned by normal queries.
+    drawSeed: { type: String, select: false },
+    drawCommitment: String,
+    drawCommittedAt: Date,
   },
   { timestamps: true },
 );

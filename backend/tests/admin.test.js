@@ -208,3 +208,37 @@ test('the shared demo accounts keep their password', async () => {
   const res = await call('POST', '/me/password', { token, body: { current: DEMO_PASSWORD, next: 'brandNew123' } });
   assert.equal(res.body.code, 'DEMO_ACCOUNT');
 });
+
+test('the draw fingerprint is published early and reproduces the winners after publishing', async () => {
+  const { verifyDraw } = await import('../../src/utils/verifyDraw.js');
+  await call('GET', '/giveaways/current');
+  const before = (await call('GET', '/giveaways/GW-2026-12/draw')).body;
+  assert.match(before.commitment, /^[0-9a-f]{64}$/);
+  assert.equal(before.seed, undefined);
+  assert.ok(!JSON.stringify((await call('GET', '/giveaways/current')).body).includes('drawSeed'));
+
+  const token = await admin();
+  await call('POST', '/admin/giveaways/GW-2026-12/end', { token });
+  await call('POST', '/admin/giveaways/GW-2026-12/select-winners', { token });
+  assert.equal((await call('GET', '/giveaways/GW-2026-12/draw')).body.revealed, false);
+  await call('POST', '/admin/giveaways/GW-2026-12/verify-winners', { token });
+  await call('POST', '/admin/giveaways/GW-2026-12/publish-winners', { token });
+
+  const after = (await call('GET', '/giveaways/GW-2026-12/draw')).body;
+  assert.equal(after.commitment, before.commitment);
+  const check = await verifyDraw(after);
+  assert.ok(check.fingerprintMatches);
+  assert.ok(check.results.every((r) => r.matches));
+  const tampered = { ...after, prizes: after.prizes.map((p) => ({ ...p, winners: p.tickets.filter((t) => !p.winners.includes(t)).slice(0, p.winners.length) })) };
+  assert.ok((await verifyDraw(tampered)).results.some((r) => !r.matches));
+});
+
+test('rate limit counts are kept in the database and reset after the window', async () => {
+  const { MongoStore } = await import('../src/middleware/rateStore.js');
+  const store = new MongoStore('t:');
+  store.init({ windowMs: 200 });
+  assert.equal((await store.increment('a')).totalHits, 1);
+  assert.equal((await store.increment('a')).totalHits, 2);
+  await new Promise((r) => setTimeout(r, 250));
+  assert.equal((await store.increment('a')).totalHits, 1);
+});

@@ -1,3 +1,4 @@
+import { useApiMode } from '../../services/api';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
@@ -226,9 +227,10 @@ function PreviousWinners() {
   );
 }
 
-function Winners() {
+function Winners({ heading: Heading = 'h2' }) {
   const [tab, setTab] = useState('current');
   const { status } = useApp();
+  const { giveaway } = useData();
 
   // the Winners tab becomes the active one as soon as the giveaway ends
   useEffect(() => {
@@ -257,7 +259,7 @@ function Winners() {
   return (
     <section id="winners" className="section">
       <div className="container">
-        <h2 className="section-heading">Winners</h2>
+        <Heading className="section-heading">Winners</Heading>
         <p className="section-text">User IDs are partly hidden to protect privacy.</p>
 
         <div className={styles.tabs} role="tablist" aria-label="Winner lists" onKeyDown={handleTabKeyDown}>
@@ -296,6 +298,9 @@ function Winners() {
           {tab === 'current' ? <CurrentWinners /> : <PreviousWinners />}
         </div>
       </div>
+      {useApiMode && giveaway?.id && (
+        <p className="text-center small mt-4 mb-0"><Link to={`/draw/${giveaway.id}`}>How to check this draw yourself</Link></p>
+      )}
     </section>
   );
 }

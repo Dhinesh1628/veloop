@@ -6,7 +6,7 @@
 @media (min-width: 768px) { .grid { gap: 24px; } }
 @media (min-width: 992px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-.closing { padding: 56px 0; background: #0b0b0c; color: #f5f5f7; }
+.closing { padding: 56px 0; background: #0e0e14; color: #f5f5f7; }
 .closingInner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
 .closing h2 { margin: 0 0 6px; color: inherit; font-size: clamp(26px, 3vw, 36px); }
 .closing p { margin: 0; color: #a1a1a6; }
@@ -53,13 +53,13 @@
   gap: 2px;
   padding: 3px;
   background: var(--bg);
-  border-radius: 2px;
+  border-radius: 10px;
 }
 .segmented button, .chip {
   min-height: 38px;
   padding: 0 16px;
   border: 1px solid transparent;
-  border-radius: 2px;
+  border-radius: 10px;
   background: transparent;
   color: var(--text);
   font-size: 13px;
@@ -77,7 +77,7 @@
   min-height: 44px;
   padding: 0 12px;
   border: 1px solid var(--border);
-  border-radius: 2px;
+  border-radius: 10px;
   background: var(--white);
   color: var(--text);
   font-size: 13px;
@@ -88,7 +88,7 @@
   padding: 56px 20px;
   text-align: center;
   background: var(--white);
-  border-radius: 2px;
+  border-radius: 10px;
 }
 .empty h3 { font-size: 19px; }
 .empty p { color: var(--muted); }

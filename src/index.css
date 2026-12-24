@@ -1,20 +1,22 @@
 :root {
-  --white: #141416;
-  --bg: #1b1b1f;
+  --white: #14141c;
+  --bg: #191922;
   --text: #f5f5f7;
   --muted: #a6a6ad; /* body-size secondary text */
   --muted-large: #8a8a92; /* brand secondary, large or decorative text only */
-  --green: #c8f135;
-  --green-dark: #dcff5c;
-  --green-light: #1e2710;
-  --green-bright: #c8f135; /* accent */
-  --border: #2c2c31;
-  --dark: #2c2c31;
-  --yellow: #ffd34e;
+  --green: #b4a2ff;
+  --green-dark: #c9bcff;
+  --green-light: #1d1933;
+  --green-bright: #b4a2ff; /* accent */
+  --border: #282834;
+  --dark: #282834;
+  --fill: #6d4aff; /* buttons: white text passes contrast */
+  --fill-hover: #5b38ee;
+  --yellow: #e8c47c;
   --yellow-light: #332a0c;
-  --radius-sm: 2px;
-  --radius-md: 2px;
-  --radius-lg: 2px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
   --control: 44px;
   --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -30,7 +32,7 @@ body { overscroll-behavior-x: none; }
 [id] { scroll-margin-top: 80px; }
 
 body {
-  background: #0a0a0a;
+  background: #0b0b10;
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -61,25 +63,23 @@ a { color: var(--green); }
   gap: 8px;
   min-height: var(--control);
   padding: 0 20px;
-  border-radius: 2px !important;
+  border-radius: 10px !important;
   font-size: 14px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-weight: 700;
   line-height: 1.2;
   transition: background 0.18s var(--ease), border-color 0.18s var(--ease), color 0.18s var(--ease), transform 0.12s var(--ease);
 }
-.btn-green { background: var(--green); border: 1px solid var(--green); color: #0a0a0a; }
-.btn-green:hover, .btn-green:focus-visible { background: var(--green-dark); border-color: var(--green-dark); color: #0a0a0a; }
+.btn-green { background: var(--fill); border: 1px solid var(--fill); color: #fff; }
+.btn-green:hover, .btn-green:focus-visible { background: var(--fill-hover); border-color: var(--fill-hover); color: #fff; }
 .btn-outline-green { background: transparent; border: 1px solid var(--outline, var(--green)); color: var(--outline, var(--green)); }
-.btn-outline-green:hover, .btn-outline-green:focus-visible { background: var(--outline, var(--green)); border-color: var(--outline, var(--green)); color: var(--outline-hover-text, #0a0a0a); }
+.btn-outline-green:hover, .btn-outline-green:focus-visible { background: var(--outline, var(--green)); border-color: var(--outline, var(--green)); color: var(--outline-hover-text, #0b0b10); }
 .btn-green:active, .btn-outline-green:active { transform: scale(0.98); }
 .btn-green:disabled, .btn-green.disabled { background: var(--bg); border-color: var(--border); color: var(--muted); opacity: 1; }
 .btn-outline-green:disabled { border-color: var(--border); color: var(--muted); }
 .btn-sm { min-height: 40px; font-size: 13px !important; padding: 0 16px !important; }
 
-.form-control { min-height: var(--control); border-color: #3a3a40; }
-.form-control:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(200, 241, 53, 0.2); }
+.form-control { min-height: var(--control); border-color: #383848; }
+.form-control:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(180, 162, 255, 0.25); }
 
 /* one content width for every section */
 .container { --bs-gutter-x: 40px; }
@@ -128,8 +128,7 @@ a { color: var(--green); }
   }
 }
 
-/* poster style: heavy capital headings everywhere */
-h1, h2, .section-heading { font-weight: 900; text-transform: uppercase; letter-spacing: -0.015em; }
-h3 { font-weight: 800; }
-.btn-primary, .btn-success { --bs-btn-bg: var(--green); --bs-btn-color: #0a0a0a; }
-.form-control, .form-select, .alert { border-radius: 2px; }
+/* headings: confident but quiet */
+h1, h2, .section-heading { font-weight: 700; letter-spacing: -0.03em; }
+.btn-primary, .btn-success { --bs-btn-bg: var(--fill); --bs-btn-color: #fff; }
+.form-control, .form-select, .alert { border-radius: var(--radius-sm); }

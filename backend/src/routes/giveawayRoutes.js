@@ -14,6 +14,7 @@ import {
   scheduleGiveaway,
 } from '../controllers/adminController.js';
 import * as portal from '../controllers/portalController.js';
+import { getDraw } from '../controllers/drawController.js';
 import { requireAuth, optionalAuth, requireAdmin, requireMember, requireNotBlocked } from '../middleware/auth.js';
 import { registerLimiter, loginLimiter, actionLimiter, readLimiter, adminLimiter } from '../middleware/rateLimit.js';
 
@@ -27,6 +28,7 @@ router.patch('/me', requireAuth, requireNotBlocked, actionLimiter, updateMe);
 router.get('/me/history', requireAuth, requireNotBlocked, readLimiter, getMyHistory);
 
 router.get('/giveaways', readLimiter, listPublic);
+router.get('/giveaways/:id/draw', readLimiter, getDraw);
 router.get('/giveaways/current', readLimiter, getCurrent);
 router.get('/giveaways/previous', readLimiter, getPrevious);
 router.get('/giveaways/previous/winners', readLimiter, getPrevious);

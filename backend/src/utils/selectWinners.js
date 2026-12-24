@@ -2,6 +2,7 @@ import Participation from '../models/Participation.js';
 import Winner from '../models/Winner.js';
 import AuditLog from '../models/AuditLog.js';
 import User from '../models/User.js';
+import { ensureSeed, rank } from './draw.js';
 
 const activeSelections = new Map();
 
@@ -11,6 +12,8 @@ async function runSelection(giveaway, published) {
   }
 
   const blockedIds = await User.find({ blocked: true }).distinct('_id');
+  await ensureSeed(giveaway);
+  const { drawSeed } = await giveaway.constructor.findById(giveaway._id).select('+drawSeed');
   const summary = [];
   for (const prize of giveaway.prizes) {
     const existing = await Winner.find({ giveaway: giveaway._id, prizeId: prize.prizeId });
@@ -21,10 +24,10 @@ async function runSelection(giveaway, published) {
     }
 
     const excluded = [...existing.map((w) => w.user), ...blockedIds];
-    const picked = await Participation.aggregate([
-      { $match: { giveaway: giveaway._id, prizeId: prize.prizeId, user: { $nin: excluded } } },
-      { $sample: { size: needed } },
-    ]);
+    const eligible = await Participation.find({ giveaway: giveaway._id, prizeId: prize.prizeId, user: { $nin: excluded } });
+    // the order is fixed by the committed seed, not chosen at draw time
+    const byTicket = new Map(eligible.map((p) => [p.id, p]));
+    const picked = rank(drawSeed, prize.prizeId, [...byTicket.keys()]).slice(0, needed).map((t) => byTicket.get(t));
 
     let added = 0;
     for (const p of picked) {
@@ -41,7 +44,7 @@ async function runSelection(giveaway, published) {
   return summary;
 }
 
-// Picks random winners from participations, up to each prize's winnerCount.
+// Picks winners from participations in the order set by the draw seed, up to each prize's winnerCount.
 // Safe to run twice or concurrently: prizes that already have enough winners are skipped.
 export async function selectWinners(giveaway, { published = true } = {}) {
   const key = String(giveaway._id);

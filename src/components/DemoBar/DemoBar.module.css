@@ -36,7 +36,7 @@
   width: 230px;
   background: var(--white);
   border: 1px solid var(--border);
-  border-radius: 2px;
+  border-radius: 10px;
   padding: 14px;
   font-size: 13px;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
@@ -70,7 +70,7 @@
 
 .field select {
   border: 1px solid var(--border);
-  border-radius: 2px;
+  border-radius: 10px;
   padding: 6px 8px;
   background: var(--white);
   color: var(--text);
@@ -86,14 +86,14 @@
 .resetBtn {
   border: 1px solid var(--border);
   background: var(--bg);
-  border-radius: 2px;
+  border-radius: 10px;
   padding: 6px 10px;
   font-weight: 600;
   color: var(--text);
 }
 
 .resetBtn:hover {
-  background: #2c2c31;
+  background: #282834;
 }
 
 @media (max-width: 767px) {

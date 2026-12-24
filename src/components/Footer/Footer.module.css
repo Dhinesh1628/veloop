@@ -6,4 +6,4 @@
 .links a:hover { color: var(--text); }
 .copy { margin: 12px 0 0; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
 
-.logo img { margin-right: 6px; border-radius: 2px; vertical-align: middle; }
+.logo img { margin-right: 6px; border-radius: 10px; vertical-align: middle; }

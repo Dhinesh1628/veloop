@@ -7,6 +7,7 @@ import Participation from '../models/Participation.js';
 import EntryTransaction from '../models/EntryTransaction.js';
 import AuditLog from '../models/AuditLog.js';
 import Setting from '../models/Setting.js';
+import { ensureSeed } from '../utils/draw.js';
 import { ApiError } from '../utils/helpers.js';
 import { evaluateJoinRisk } from '../utils/riskCheck.js';
 
@@ -36,6 +37,7 @@ export async function joinGiveaway(req, res) {
 
   const giveaway = await Giveaway.findOne({ giveawayId: req.params.id, published: { $ne: false } });
   if (!giveaway) throw new ApiError(404, 'GIVEAWAY_NOT_FOUND');
+  if (giveaway?.getStatus() === 'active') await ensureSeed(giveaway); // fingerprint exists before the first entry
 
   const log = (action, result, extra = {}) =>
     AuditLog.create({
