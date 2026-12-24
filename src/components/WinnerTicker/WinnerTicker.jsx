@@ -10,7 +10,8 @@ function WinnerTicker({ winners, demo }) {
           <Trophy size={16} /> {demo ? 'Demo winners' : 'Past winners'}
         </span>
         <div className={styles.window}>
-          <div className={styles.track}>
+          {/* the time grows with the list, so the text moves at the same speed however many winners there are */}
+          <div className={styles.track} style={{ animationDuration: `${Math.max(winners.length * 7, 40)}s` }}>
             {winners.map((w, i) => (
               <span key={`a-${i}`} className={styles.item}>
                 <b>{maskUserId(w.userId)}</b> won {w.prize}
